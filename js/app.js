@@ -1,0 +1,967 @@
+/**
+ * スマスロ設定判別Webアプリ メインUIコントローラ
+ * - 外部JSON（data/machines.json + data/machines/*.json）による機種切替
+ * - 機種別の入力状態を localStorage へ自動永続化
+ * - SmasloEngine によるリアルタイム推測・横棒グラフ更新・結果テキストコピー
+ */
+// ===== テスト公開用 簡易アクセスロック設定 =====
+// 一般公開時は REQUIRE_PASSCODE を false に変更するだけでロックを解除できます
+const REQUIRE_PASSCODE = true;
+const ACCESS_PASSCODE = '2026';
+const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
+
+(function () {
+  'use strict';
+
+  const STORAGE_PREFS_KEY = 'smaslo_judge_v1_prefs';
+  const STORAGE_STATE_PREFIX = 'smaslo_judge_v1_state_';
+  const QUICK_DELTAS = [-10, 10, 50, 100];
+
+  const Engine = window.SmasloEngine;
+
+  // アプリ状態
+  const appState = {
+    indexList: [],
+    machineCache: {},
+    currentMachine: null,
+    currentState: null,
+    priorMode: 'even',
+    activeCategory: 'すべて',
+    lastResult: null,
+    toastTimer: null
+  };
+
+  // DOM参照
+  const els = {
+    machineSelect: document.getElementById('machine-select'),
+    priorBtns: Array.from(document.querySelectorAll('.prior-btn')),
+    resetBtn: document.getElementById('reset-btn'),
+    dashboard: document.getElementById('dashboard'),
+    dashboardBars: document.getElementById('dashboard-bars'),
+    topSettingBadge: document.getElementById('top-setting-badge'),
+    highSettingBadge: document.getElementById('high-setting-badge'),
+    evenOddBadge: document.getElementById('even-odd-badge'),
+    copyResultBtn: document.getElementById('copy-result-btn'),
+    toggleDashboardBtn: document.getElementById('toggle-dashboard-btn'),
+    warningBanner: document.getElementById('warning-banner'),
+    statusMessage: document.getElementById('status-message'),
+    baseTrialsContainer: document.getElementById('base-trials-container'),
+    categoryTabs: document.getElementById('category-tabs'),
+    countersContainer: document.getElementById('counters-container'),
+    confirmationsContainer: document.getElementById('confirmations-container'),
+    hintsContainer: document.getElementById('hints-container'),
+    machineMeta: document.getElementById('machine-meta'),
+    machineNotes: document.getElementById('machine-notes'),
+    resetModal: document.getElementById('reset-modal'),
+    resetCancelBtn: document.getElementById('reset-cancel-btn'),
+    resetConfirmBtn: document.getElementById('reset-confirm-btn'),
+    toast: document.getElementById('toast'),
+    passcodeOverlay: document.getElementById('passcode-overlay'),
+    passcodeForm: document.getElementById('passcode-form'),
+    passcodeInput: document.getElementById('passcode-input'),
+    passcodeError: document.getElementById('passcode-error')
+  };
+
+  /* ===== 簡易パスコードロックゲート ===== */
+  function isPasscodeUnlocked() {
+    if (!REQUIRE_PASSCODE) return true;
+    try {
+      return localStorage.getItem(STORAGE_UNLOCK_KEY) === 'ok:' + ACCESS_PASSCODE;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function unlockPasscodeGate(persist) {
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_UNLOCK_KEY, 'ok:' + ACCESS_PASSCODE);
+      } catch (_) {
+        // ストレージ不可環境でも当セッションは解除
+      }
+    }
+    document.body.classList.remove('is-locked');
+    if (els.passcodeOverlay) {
+      els.passcodeOverlay.classList.add('hidden');
+    }
+  }
+
+  function setupPasscodeGate() {
+    if (isPasscodeUnlocked()) {
+      unlockPasscodeGate(false);
+      return;
+    }
+
+    document.body.classList.add('is-locked');
+    if (els.passcodeOverlay) {
+      els.passcodeOverlay.classList.remove('hidden');
+    }
+
+    function attemptUnlock() {
+      const value = (els.passcodeInput.value || '').trim();
+      if (value === ACCESS_PASSCODE) {
+        els.passcodeInput.classList.remove('is-error');
+        els.passcodeError.classList.add('hidden');
+        els.passcodeError.textContent = '';
+        unlockPasscodeGate(true);
+        showToast('ロックを解除しました');
+        return true;
+      }
+      els.passcodeInput.classList.add('is-error');
+      els.passcodeError.textContent = 'パスコードが正しくありません（4桁の数字を入力してください）';
+      els.passcodeError.classList.remove('hidden');
+      els.passcodeInput.value = '';
+      els.passcodeInput.focus();
+      return false;
+    }
+
+    if (els.passcodeForm) {
+      els.passcodeForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        attemptUnlock();
+      });
+    }
+
+    if (els.passcodeInput) {
+      els.passcodeInput.addEventListener('input', function () {
+        // 数字以外を除去
+        const digits = els.passcodeInput.value.replace(/[^0-9]/g, '').slice(0, 4);
+        if (els.passcodeInput.value !== digits) {
+          els.passcodeInput.value = digits;
+        }
+        if (digits.length > 0) {
+          els.passcodeInput.classList.remove('is-error');
+          els.passcodeError.classList.add('hidden');
+        }
+        if (digits.length === 4) {
+          attemptUnlock();
+        }
+      });
+      setTimeout(function () {
+        els.passcodeInput.focus();
+      }, 50);
+    }
+  }
+
+  /* ===== ストレージユーティリティ ===== */
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_PREFS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function savePrefs() {
+    try {
+      const payload = {
+        lastMachineId: appState.currentMachine ? appState.currentMachine.id : null,
+        priorMode: appState.priorMode
+      };
+      localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(payload));
+    } catch (_) {
+      // プライベートブラウズ等で保存不可でも動作継続
+    }
+  }
+
+  function createEmptyMachineState(machine) {
+    const state = {
+      baseTrials: {},
+      counters: {},
+      counterTrials: {},
+      confirmations: {},
+      hints: {}
+    };
+    (machine.baseTrials || []).forEach(function (t) {
+      state.baseTrials[t.id] = 0;
+    });
+    (machine.counters || []).forEach(function (c) {
+      state.counters[c.id] = 0;
+      if (c.denominatorType === 'selfTrials') {
+        state.counterTrials[c.id] = 0;
+      }
+    });
+    (machine.confirmations || []).forEach(function (cf) {
+      state.confirmations[cf.id] = false;
+    });
+    (machine.hints || []).forEach(function (h) {
+      state.hints[h.id] = 0;
+    });
+    return state;
+  }
+
+  function loadMachineState(machine) {
+    const fresh = createEmptyMachineState(machine);
+    try {
+      const raw = localStorage.getItem(STORAGE_STATE_PREFIX + machine.id);
+      if (!raw) return fresh;
+      const saved = JSON.parse(raw);
+      Object.keys(fresh.baseTrials).forEach(function (k) {
+        if (saved.baseTrials && Number.isFinite(Number(saved.baseTrials[k]))) {
+          fresh.baseTrials[k] = Math.max(0, Math.floor(Number(saved.baseTrials[k])));
+        }
+      });
+      Object.keys(fresh.counters).forEach(function (k) {
+        if (saved.counters && Number.isFinite(Number(saved.counters[k]))) {
+          fresh.counters[k] = Math.max(0, Math.floor(Number(saved.counters[k])));
+        }
+      });
+      Object.keys(fresh.counterTrials).forEach(function (k) {
+        if (saved.counterTrials && Number.isFinite(Number(saved.counterTrials[k]))) {
+          fresh.counterTrials[k] = Math.max(0, Math.floor(Number(saved.counterTrials[k])));
+        }
+      });
+      Object.keys(fresh.confirmations).forEach(function (k) {
+        if (saved.confirmations && typeof saved.confirmations[k] === 'boolean') {
+          fresh.confirmations[k] = saved.confirmations[k];
+        }
+      });
+      Object.keys(fresh.hints).forEach(function (k) {
+        if (saved.hints && Number.isFinite(Number(saved.hints[k]))) {
+          fresh.hints[k] = Math.max(0, Math.floor(Number(saved.hints[k])));
+        }
+      });
+      return fresh;
+    } catch (_) {
+      return fresh;
+    }
+  }
+
+  function saveMachineState() {
+    if (!appState.currentMachine || !appState.currentState) return;
+    try {
+      localStorage.setItem(
+        STORAGE_STATE_PREFIX + appState.currentMachine.id,
+        JSON.stringify(appState.currentState)
+      );
+    } catch (_) {
+      // ignore storage quota errors
+    }
+  }
+
+  /* ===== トースト ===== */
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.remove('hidden');
+    if (appState.toastTimer) {
+      clearTimeout(appState.toastTimer);
+    }
+    appState.toastTimer = setTimeout(function () {
+      els.toast.classList.add('hidden');
+    }, 2200);
+  }
+
+  /* ===== JSON読み込み ===== */
+  async function fetchJson(url) {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) {
+      throw new Error('HTTP ' + res.status + ' (' + url + ')');
+    }
+    return res.json();
+  }
+
+  async function loadMachine(machineId) {
+    const entry = appState.indexList.find(function (m) {
+      return m.id === machineId;
+    });
+    if (!entry) return;
+
+    els.statusMessage.classList.add('hidden');
+    try {
+      let machineData = appState.machineCache[machineId];
+      if (!machineData) {
+        machineData = await fetchJson(entry.file);
+        appState.machineCache[machineId] = machineData;
+      }
+      appState.currentMachine = machineData;
+      appState.currentState = loadMachineState(machineData);
+      appState.activeCategory = 'すべて';
+      els.machineSelect.value = machineId;
+      savePrefs();
+      renderAll();
+    } catch (err) {
+      els.statusMessage.textContent =
+        '機種データの読み込みに失敗しました: ' + err.message +
+        '（ローカルHTTPサーバー経由で開いているか確認してください）';
+      els.statusMessage.classList.remove('hidden');
+    }
+  }
+
+  /* ===== ダッシュボード描画 ===== */
+  function initDashboardBars() {
+    els.dashboardBars.innerHTML = '';
+    for (let s = 1; s <= 6; s++) {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.dataset.setting = String(s);
+      row.innerHTML =
+        '<span class="bar-label">設定' + s + '</span>' +
+        '<div class="bar-track"><div class="bar-fill s' + s + '"></div></div>' +
+        '<span class="bar-value">0.0%</span>';
+      els.dashboardBars.appendChild(row);
+    }
+  }
+
+  function updateInferenceAndDashboard() {
+    if (!appState.currentMachine || !appState.currentState) return;
+
+    const result = Engine.calculatePosterior(
+      appState.currentMachine,
+      appState.currentState,
+      appState.priorMode
+    );
+    appState.lastResult = result;
+
+    // 棒グラフ更新
+    const rows = els.dashboardBars.querySelectorAll('.bar-row');
+    rows.forEach(function (row, idx) {
+      const prob = result.probabilities[idx];
+      const isExcluded = result.excluded[idx];
+      const isTop = !result.conflict && !isExcluded && result.topSettings.indexOf(idx + 1) !== -1;
+
+      row.classList.toggle('is-top', isTop);
+      row.classList.toggle('is-excluded', isExcluded);
+
+      const fill = row.querySelector('.bar-fill');
+      const val = row.querySelector('.bar-value');
+      fill.style.width = Math.max(0, Math.min(100, prob)).toFixed(2) + '%';
+      val.textContent = isExcluded ? '0.0%' : prob.toFixed(1) + '%';
+    });
+
+    // サマリーバッジ更新
+    els.topSettingBadge.classList.remove('summary-pill-conflict');
+    if (result.conflict) {
+      els.topSettingBadge.textContent = '確定条件矛盾';
+      els.topSettingBadge.classList.add('summary-pill-conflict');
+      els.highSettingBadge.textContent = '設定4+: 0.0%';
+      els.evenOddBadge.textContent = '偶: 0.0%';
+    } else {
+      const topLabel = result.topSettings.length === 1
+        ? '最有力: 設定' + result.topSettings[0] + ' (' + result.probabilities[result.topSettings[0] - 1].toFixed(1) + '%)'
+        : result.topSettings.length === 6
+          ? '設定1〜6 均等'
+          : '最有力: 設定' + result.topSettings.join('/');
+      els.topSettingBadge.textContent = topLabel;
+      els.highSettingBadge.textContent = '設定4+: ' + result.highSettingProb.toFixed(1) + '%';
+      els.evenOddBadge.textContent = '偶: ' + result.evenOdd.even.toFixed(1) + '%';
+    }
+
+    // 警告表示
+    if (result.warnings.length > 0) {
+      els.warningBanner.textContent = result.warnings.map(function (w) {
+        return '⚠ ' + w.message;
+      }).join(' / ');
+      els.warningBanner.classList.remove('hidden');
+    } else {
+      els.warningBanner.textContent = '';
+      els.warningBanner.classList.add('hidden');
+    }
+
+    // カウンター側の実戦確率・警告状態も同期
+    refreshCounterStatsInPlace(result);
+  }
+
+  /* ===== 回転数セクション描画 ===== */
+  function renderBaseTrials() {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    els.baseTrialsContainer.innerHTML = '';
+
+    (machine.baseTrials || []).forEach(function (trial) {
+      const card = document.createElement('div');
+      card.className = 'trial-card';
+
+      const top = document.createElement('div');
+      top.className = 'trial-top';
+
+      const label = document.createElement('label');
+      label.className = 'trial-label';
+      label.setAttribute('for', 'trial-input-' + trial.id);
+      label.textContent = trial.label;
+
+      const inputWrap = document.createElement('div');
+      inputWrap.className = 'trial-input-wrap';
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.id = 'trial-input-' + trial.id;
+      input.className = 'trial-input';
+      input.min = '0';
+      input.step = '1';
+      input.inputMode = 'numeric';
+      input.value = String(state.baseTrials[trial.id] || 0);
+      input.addEventListener('input', function () {
+        const parsed = Math.max(0, Math.floor(Number(input.value) || 0));
+        state.baseTrials[trial.id] = parsed;
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+      input.addEventListener('blur', function () {
+        input.value = String(state.baseTrials[trial.id] || 0);
+      });
+
+      const unit = document.createElement('span');
+      unit.className = 'trial-unit';
+      unit.textContent = 'G';
+
+      inputWrap.appendChild(input);
+      inputWrap.appendChild(unit);
+      top.appendChild(label);
+      top.appendChild(inputWrap);
+
+      const quickWrap = document.createElement('div');
+      quickWrap.className = 'quick-btns';
+
+      QUICK_DELTAS.forEach(function (delta) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-quick' + (delta < 0 ? ' btn-quick-minus' : '');
+        btn.textContent = (delta > 0 ? '+' : '') + delta + 'G';
+        btn.addEventListener('click', function () {
+          const next = Math.max(0, (state.baseTrials[trial.id] || 0) + delta);
+          state.baseTrials[trial.id] = next;
+          input.value = String(next);
+          saveMachineState();
+          updateInferenceAndDashboard();
+        });
+        quickWrap.appendChild(btn);
+      });
+
+      card.appendChild(top);
+      card.appendChild(quickWrap);
+      els.baseTrialsContainer.appendChild(card);
+    });
+  }
+
+  /* ===== カテゴリタブ & カウンター描画 ===== */
+  function renderCategoryTabs() {
+    const machine = appState.currentMachine;
+    const categories = ['すべて'];
+    (machine.counters || []).forEach(function (c) {
+      if (c.category && categories.indexOf(c.category) === -1) {
+        categories.push(c.category);
+      }
+    });
+
+    els.categoryTabs.innerHTML = '';
+    categories.forEach(function (cat) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-tab' + (appState.activeCategory === cat ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', appState.activeCategory === cat ? 'true' : 'false');
+      btn.textContent = cat;
+      btn.addEventListener('click', function () {
+        appState.activeCategory = cat;
+        renderCategoryTabs();
+        renderCounters();
+        if (appState.lastResult) {
+          refreshCounterStatsInPlace(appState.lastResult);
+        }
+      });
+      els.categoryTabs.appendChild(btn);
+    });
+  }
+
+  function getDenominatorValue(counter) {
+    const state = appState.currentState;
+    if (counter.denominatorType === 'selfTrials') {
+      return state.counterTrials[counter.id] || 0;
+    }
+    return state.baseTrials[counter.denominatorType] || 0;
+  }
+
+  function getDenominatorShortLabel(counter) {
+    if (counter.denominatorType === 'selfTrials') {
+      return counter.trialLabel || '試行数';
+    }
+    const found = (appState.currentMachine.baseTrials || []).find(function (t) {
+      return t.id === counter.denominatorType;
+    });
+    return found ? found.shortLabel : counter.denominatorType;
+  }
+
+  function renderCounters() {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    els.countersContainer.innerHTML = '';
+
+    const filtered = (machine.counters || []).filter(function (c) {
+      return appState.activeCategory === 'すべて' || c.category === appState.activeCategory;
+    });
+
+    filtered.forEach(function (counter) {
+      const fmt = counter.displayFormat || 'fraction';
+      const card = document.createElement('div');
+      card.className = 'counter-card';
+      card.dataset.counterId = counter.id;
+
+      const s1Text = Engine.formatProbability(counter.probs[0], fmt);
+      const s6Text = Engine.formatProbability(counter.probs[5], fmt);
+      const denomLabel = getDenominatorShortLabel(counter);
+
+      const mainRow = document.createElement('div');
+      mainRow.className = 'counter-main-row';
+
+      const info = document.createElement('div');
+      info.className = 'counter-info';
+      info.innerHTML =
+        '<div class="counter-title-row">' +
+          '<span class="counter-cat">' + escapeHtml(counter.category || 'その他') + '</span>' +
+          '<span class="counter-label">' + escapeHtml(counter.label) + '</span>' +
+        '</div>' +
+        '<div class="counter-stats">' +
+          '<span class="counter-count"><span class="js-hit-count">' + (state.counters[counter.id] || 0) + '</span><small>回</small></span>' +
+          '<span class="counter-rate js-hit-rate">-</span>' +
+        '</div>' +
+        '<div class="counter-theory">設定1 ' + s1Text + ' 〜 設定6 ' + s6Text + '（分母:' + escapeHtml(denomLabel) + '）</div>';
+
+      const controls = document.createElement('div');
+      controls.className = 'counter-controls';
+
+      const minusBtn = document.createElement('button');
+      minusBtn.type = 'button';
+      minusBtn.className = 'btn-step btn-minus';
+      minusBtn.textContent = '-1';
+      minusBtn.setAttribute('aria-label', counter.label + 'を1減らす');
+      minusBtn.addEventListener('click', function () {
+        state.counters[counter.id] = Math.max(0, (state.counters[counter.id] || 0) - 1);
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      const plusBtn = document.createElement('button');
+      plusBtn.type = 'button';
+      plusBtn.className = 'btn-step btn-plus';
+      plusBtn.textContent = '+1';
+      plusBtn.setAttribute('aria-label', counter.label + 'を1増やす');
+      plusBtn.addEventListener('click', function () {
+        state.counters[counter.id] = (state.counters[counter.id] || 0) + 1;
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      controls.appendChild(minusBtn);
+      controls.appendChild(plusBtn);
+      mainRow.appendChild(info);
+      mainRow.appendChild(controls);
+      card.appendChild(mainRow);
+
+      // 独自試行数入力（selfTrials用）
+      if (counter.denominatorType === 'selfTrials') {
+        const trialRow = document.createElement('div');
+        trialRow.className = 'self-trial-row';
+
+        const trialLeft = document.createElement('div');
+        trialLeft.innerHTML =
+          '<span class="self-trial-label">' + escapeHtml(counter.trialLabel || '試行回数') + '</span>' +
+          '<span class="self-trial-val js-self-trial-val">' + (state.counterTrials[counter.id] || 0) + '</span>';
+
+        const trialBtns = document.createElement('div');
+        trialBtns.className = 'self-trial-btns';
+
+        const tMinus = document.createElement('button');
+        tMinus.type = 'button';
+        tMinus.className = 'btn-step-sm btn-minus';
+        tMinus.textContent = '-1';
+        tMinus.setAttribute('aria-label', (counter.trialLabel || '試行回数') + 'を1減らす');
+        tMinus.addEventListener('click', function () {
+          state.counterTrials[counter.id] = Math.max(0, (state.counterTrials[counter.id] || 0) - 1);
+          saveMachineState();
+          updateInferenceAndDashboard();
+        });
+
+        const tPlus = document.createElement('button');
+        tPlus.type = 'button';
+        tPlus.className = 'btn-step-sm btn-plus-sub';
+        tPlus.textContent = '+1';
+        tPlus.setAttribute('aria-label', (counter.trialLabel || '試行回数') + 'を1増やす');
+        tPlus.addEventListener('click', function () {
+          state.counterTrials[counter.id] = (state.counterTrials[counter.id] || 0) + 1;
+          saveMachineState();
+          updateInferenceAndDashboard();
+        });
+
+        trialBtns.appendChild(tMinus);
+        trialBtns.appendChild(tPlus);
+        trialRow.appendChild(trialLeft);
+        trialRow.appendChild(trialBtns);
+        card.appendChild(trialRow);
+      }
+
+      // 全設定1〜6の理論値詳細（折りたたみ）
+      const details = document.createElement('details');
+      details.className = 'theory-details';
+      let tableHtml = '<summary class="theory-summary">設定1〜6の理論値を表示</summary><div class="theory-table">';
+      for (let i = 0; i < 6; i++) {
+        tableHtml +=
+          '<div class="theory-cell">' +
+            '<span>設定' + (i + 1) + '</span>' +
+            '<span>' + Engine.formatProbability(counter.probs[i], fmt) + '</span>' +
+          '</div>';
+      }
+      tableHtml += '</div>';
+      details.innerHTML = tableHtml;
+      card.appendChild(details);
+
+      // 矛盾・分母0警告テキスト領域
+      const warnEl = document.createElement('div');
+      warnEl.className = 'counter-warn-text js-counter-warn hidden';
+      card.appendChild(warnEl);
+
+      els.countersContainer.appendChild(card);
+    });
+  }
+
+  function refreshCounterStatsInPlace(result) {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    if (!machine || !state) return;
+
+    const warnMap = {};
+    (result.warnings || []).forEach(function (w) {
+      if (w.counterId) {
+        warnMap[w.counterId] = w.message;
+      }
+    });
+
+    const cards = els.countersContainer.querySelectorAll('.counter-card');
+    cards.forEach(function (card) {
+      const id = card.dataset.counterId;
+      const counter = (machine.counters || []).find(function (c) {
+        return c.id === id;
+      });
+      if (!counter) return;
+
+      const hits = state.counters[id] || 0;
+      const trials = getDenominatorValue(counter);
+      const fmt = counter.displayFormat || 'fraction';
+
+      const countEl = card.querySelector('.js-hit-count');
+      const rateEl = card.querySelector('.js-hit-rate');
+      const selfTrialEl = card.querySelector('.js-self-trial-val');
+      const warnEl = card.querySelector('.js-counter-warn');
+
+      if (countEl) countEl.textContent = String(hits);
+      if (rateEl) rateEl.textContent = Engine.formatObservedRate(hits, trials, fmt);
+      if (selfTrialEl) selfTrialEl.textContent = String(trials);
+
+      if (warnMap[id]) {
+        card.classList.add('has-warning');
+        warnEl.textContent = '⚠ ' + warnMap[id];
+        warnEl.classList.remove('hidden');
+      } else {
+        card.classList.remove('has-warning');
+        warnEl.textContent = '';
+        warnEl.classList.add('hidden');
+      }
+    });
+  }
+
+  /* ===== 確定・否定系チップ描画 ===== */
+  function renderConfirmations() {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    els.confirmationsContainer.innerHTML = '';
+
+    (machine.confirmations || []).forEach(function (conf) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isActive = Boolean(state.confirmations[conf.id]);
+      btn.className = 'conf-chip' + (isActive ? ' active' : '');
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      btn.dataset.confId = conf.id;
+      btn.textContent = conf.label;
+
+      btn.addEventListener('click', function () {
+        const next = !state.confirmations[conf.id];
+        state.confirmations[conf.id] = next;
+        btn.classList.toggle('active', next);
+        btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      els.confirmationsContainer.appendChild(btn);
+    });
+  }
+
+  /* ===== 示唆系カウンター描画 ===== */
+  function renderHints() {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    els.hintsContainer.innerHTML = '';
+
+    (machine.hints || []).forEach(function (hint) {
+      const row = document.createElement('div');
+      row.className = 'hint-row';
+
+      const info = document.createElement('div');
+      info.className = 'hint-info';
+      const label = document.createElement('div');
+      label.className = 'hint-label';
+      label.textContent = hint.label;
+      info.appendChild(label);
+
+      const controls = document.createElement('div');
+      controls.className = 'hint-count-wrap';
+
+      const countSpan = document.createElement('span');
+      const currentVal = state.hints[hint.id] || 0;
+      countSpan.className = 'hint-count' + (currentVal === 0 ? ' is-zero' : '');
+      countSpan.textContent = String(currentVal);
+
+      const minusBtn = document.createElement('button');
+      minusBtn.type = 'button';
+      minusBtn.className = 'btn-hint btn-hint-minus';
+      minusBtn.textContent = '-1';
+      minusBtn.setAttribute('aria-label', hint.label + 'を1減らす');
+      minusBtn.addEventListener('click', function () {
+        const next = Math.max(0, (state.hints[hint.id] || 0) - 1);
+        state.hints[hint.id] = next;
+        countSpan.textContent = String(next);
+        countSpan.classList.toggle('is-zero', next === 0);
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      const plusBtn = document.createElement('button');
+      plusBtn.type = 'button';
+      plusBtn.className = 'btn-hint btn-hint-plus';
+      plusBtn.textContent = '+1';
+      plusBtn.setAttribute('aria-label', hint.label + 'を1増やす');
+      plusBtn.addEventListener('click', function () {
+        const next = (state.hints[hint.id] || 0) + 1;
+        state.hints[hint.id] = next;
+        countSpan.textContent = String(next);
+        countSpan.classList.toggle('is-zero', next === 0);
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      controls.appendChild(minusBtn);
+      controls.appendChild(countSpan);
+      controls.appendChild(plusBtn);
+
+      row.appendChild(info);
+      row.appendChild(controls);
+      els.hintsContainer.appendChild(row);
+    });
+  }
+
+  /* ===== 機種メモ描画 ===== */
+  function renderNotes() {
+    const machine = appState.currentMachine;
+    els.machineMeta.textContent = machine.maker + ' / 導入:' + machine.releaseDate;
+    els.machineNotes.textContent = machine.notes || '';
+  }
+
+  function renderAll() {
+    renderBaseTrials();
+    renderCategoryTabs();
+    renderCounters();
+    renderConfirmations();
+    renderHints();
+    renderNotes();
+    updateInferenceAndDashboard();
+  }
+
+  /* ===== 結果テキストコピー ===== */
+  function buildShareText() {
+    const m = appState.currentMachine;
+    const s = appState.currentState;
+    const r = appState.lastResult;
+    if (!m || !s || !r) return '';
+
+    const preset = Engine.PRIOR_PRESETS[appState.priorMode] || Engine.PRIOR_PRESETS.even;
+    const lines = [];
+    lines.push('【' + m.name + ' 設定判別結果】');
+    lines.push('事前分布: ' + preset.label);
+
+    const trialParts = (m.baseTrials || []).map(function (t) {
+      return t.shortLabel + ':' + (s.baseTrials[t.id] || 0) + 'G';
+    });
+    if (trialParts.length > 0) {
+      lines.push(trialParts.join(' / '));
+    }
+
+    lines.push('');
+    lines.push('■ 設定期待度');
+    for (let i = 0; i < 6; i++) {
+      const tag = r.excluded[i] ? ' (除外)' : (r.topSettings.indexOf(i + 1) !== -1 ? ' ★' : '');
+      lines.push('設定' + (i + 1) + ': ' + r.probabilities[i].toFixed(1) + '%' + tag);
+    }
+    lines.push('設定4以上合算: ' + r.highSettingProb.toFixed(1) + '% / 偶数設定: ' + r.evenOdd.even.toFixed(1) + '%');
+
+    const activeCounters = (m.counters || []).filter(function (c) {
+      return (s.counters[c.id] || 0) > 0 || (c.denominatorType === 'selfTrials' && (s.counterTrials[c.id] || 0) > 0);
+    });
+    if (activeCounters.length > 0) {
+      lines.push('');
+      lines.push('■ 実戦データ');
+      activeCounters.forEach(function (c) {
+        const hits = s.counters[c.id] || 0;
+        const trials = getDenominatorValue(c);
+        const rate = Engine.formatObservedRate(hits, trials, c.displayFormat || 'fraction');
+        lines.push('・' + c.label + ': ' + hits + '回 (' + rate + ')');
+      });
+    }
+
+    const activeConfs = (m.confirmations || []).filter(function (cf) {
+      return Boolean(s.confirmations[cf.id]);
+    });
+    if (activeConfs.length > 0) {
+      lines.push('');
+      lines.push('■ 確定・否定系');
+      activeConfs.forEach(function (cf) {
+        lines.push('・' + cf.label);
+      });
+    }
+
+    const activeHints = (m.hints || []).filter(function (h) {
+      return (s.hints[h.id] || 0) > 0;
+    });
+    if (activeHints.length > 0) {
+      lines.push('');
+      lines.push('■ 示唆系');
+      activeHints.forEach(function (h) {
+        lines.push('・' + h.label + ': ' + s.hints[h.id] + '回');
+      });
+    }
+
+    return lines.join('\n');
+  }
+
+  async function copyResultToClipboard() {
+    const text = buildShareText();
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast('判別結果をクリップボードにコピーしました');
+    } catch (_) {
+      showToast('コピーに失敗しました（ブラウザ権限を確認してください）');
+    }
+  }
+
+  /* ===== ユーティリティ ===== */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ===== イベント初期化 ===== */
+  function bindGlobalEvents() {
+    els.machineSelect.addEventListener('change', function () {
+      loadMachine(els.machineSelect.value);
+    });
+
+    els.priorBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const mode = btn.dataset.prior;
+        if (!Engine.PRIOR_PRESETS[mode]) return;
+        appState.priorMode = mode;
+        els.priorBtns.forEach(function (b) {
+          b.classList.toggle('active', b.dataset.prior === mode);
+        });
+        savePrefs();
+        updateInferenceAndDashboard();
+      });
+    });
+
+    els.copyResultBtn.addEventListener('click', copyResultToClipboard);
+
+    els.toggleDashboardBtn.addEventListener('click', function () {
+      const collapsed = els.dashboard.classList.toggle('is-collapsed');
+      els.toggleDashboardBtn.textContent = collapsed ? '▼' : '▲';
+      els.toggleDashboardBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      els.toggleDashboardBtn.setAttribute('aria-label', collapsed ? 'グラフを展開する' : 'グラフを折りたたむ');
+    });
+
+    els.resetBtn.addEventListener('click', function () {
+      els.resetModal.classList.remove('hidden');
+    });
+
+    els.resetCancelBtn.addEventListener('click', function () {
+      els.resetModal.classList.add('hidden');
+    });
+
+    els.resetModal.addEventListener('click', function (e) {
+      if (e.target === els.resetModal) {
+        els.resetModal.classList.add('hidden');
+      }
+    });
+
+    els.resetConfirmBtn.addEventListener('click', function () {
+      if (appState.currentMachine) {
+        appState.currentState = createEmptyMachineState(appState.currentMachine);
+        saveMachineState();
+        renderAll();
+        showToast(appState.currentMachine.shortName + ' のデータをリセットしました');
+      }
+      els.resetModal.classList.add('hidden');
+    });
+  }
+
+  /* ===== アプリ起動 ===== */
+  async function init() {
+    setupPasscodeGate();
+    initDashboardBars();
+    bindGlobalEvents();
+
+    const prefs = loadPrefs();
+    if (prefs.priorMode && Engine.PRIOR_PRESETS[prefs.priorMode]) {
+      appState.priorMode = prefs.priorMode;
+      els.priorBtns.forEach(function (b) {
+        b.classList.toggle('active', b.dataset.prior === appState.priorMode);
+      });
+    }
+
+    try {
+      const indexData = await fetchJson('data/machines.json');
+      appState.indexList = indexData.machines || [];
+      els.machineSelect.innerHTML = '';
+
+      appState.indexList.forEach(function (m) {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = (m.badge ? '[' + m.badge + '] ' : '') + m.name;
+        els.machineSelect.appendChild(opt);
+      });
+
+      if (appState.indexList.length === 0) {
+        throw new Error('機種一覧が空です');
+      }
+
+      const initialId = appState.indexList.some(function (m) {
+        return m.id === prefs.lastMachineId;
+      })
+        ? prefs.lastMachineId
+        : appState.indexList[0].id;
+
+      await loadMachine(initialId);
+    } catch (err) {
+      els.statusMessage.textContent =
+        '初期化エラー: ' + err.message +
+        '（ローカルHTTPサーバー経由でアクセスしてください）';
+      els.statusMessage.classList.remove('hidden');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

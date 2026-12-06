@@ -1,0 +1,97 @@
+{
+  "id": "seiya_junikyu",
+  "name": "L聖闘士星矢 黄金十二宮",
+  "shortName": "聖闘士星矢 黄金十二宮",
+  "maker": "サンスリー（SANYOグループ）",
+  "releaseDate": "2026-11-02",
+  "notes": "【2026年11月新台】公開済みのAT初当り・CZ合算確率、AT終了画面、クジラッキートロフィーで構成。CZ合算確率は設定差が小さく設定5＞6の逆転もあるため、AT初当りと確定・示唆系を重視。※小役確率・AT直撃確率・守護星座選択率の詳細数値は現時点で未公開のため推測値を入れず未収録です（判明次第追加予定）。掲載数値は攻略メディア等の二次情報に基づきます。",
+  "baseTrials": [
+    {
+      "id": "totalGames",
+      "label": "総ゲーム数",
+      "shortLabel": "総G"
+    },
+    {
+      "id": "normalGames",
+      "label": "通常ゲーム数",
+      "shortLabel": "通常G"
+    }
+  ],
+  "counters": [
+    {
+      "id": "at_first",
+      "label": "AT初当り（Battle of ZODIAC）",
+      "category": "初当り",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00274574, 0.00280820, 0.00289352, 0.00310270, 0.00318776, 0.00322061]
+    },
+    {
+      "id": "cz_total",
+      "label": "CZ合算（WHO ARE YOU?＋影ノ襲来）",
+      "category": "CZ",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00466418, 0.00467071, 0.00472367, 0.00493827, 0.00507099, 0.00499251]
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "trophy_bronze",
+      "label": "クジラッキートロフィー：銅（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "trophy_silver",
+      "label": "クジラッキートロフィー：銀（設定3以上）",
+      "excludedSettings": [1, 2]
+    },
+    {
+      "id": "trophy_gold",
+      "label": "クジラッキートロフィー：金（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "trophy_kumanomi",
+      "label": "クジラッキートロフィー：クマノミ柄（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "trophy_rainbow",
+      "label": "クジラッキートロフィー：虹（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "screen_marin_shaina",
+      "label": "AT終了画面：マリン＆シャイナ（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "screen_saori",
+      "label": "AT終了画面：沙織（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    }
+  ],
+  "hints": [
+    {
+      "id": "screen_3chars",
+      "label": "AT終了画面：キャラ3人（奇数示唆）",
+      "weights": [1.3, 0.8, 1.3, 0.8, 1.3, 0.8]
+    },
+    {
+      "id": "screen_4chars",
+      "label": "AT終了画面：キャラ4人（偶数示唆）",
+      "weights": [0.8, 1.3, 0.8, 1.3, 0.8, 1.3]
+    },
+    {
+      "id": "screen_running",
+      "label": "AT終了画面：走る青銅聖闘士達（高設定示唆）",
+      "weights": [1.0, 1.0, 1.1, 1.35, 1.45, 1.55]
+    },
+    {
+      "id": "screen_5chars",
+      "label": "AT終了画面：キャラ5人（高設定示唆・強）",
+      "weights": [1.0, 1.0, 1.15, 1.6, 1.85, 2.1]
+    }
+  ]
+}

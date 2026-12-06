@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <title>スマスロ設定判別ツール | リアルタイム推測＆小役カウンター</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="is-locked">
+  <!-- テスト公開用 簡易パスコードロックゲート -->
+  <div id="passcode-overlay" class="passcode-overlay" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
+    <div class="passcode-card">
+      <span class="brand-badge">TEST ACCESS</span>
+      <h2 id="passcode-title" class="passcode-title">テスト版アクセスロック</h2>
+      <p class="passcode-desc">4桁のパスコードを入力してロックを解除してください。</p>
+      <form id="passcode-form" class="passcode-form" autocomplete="off" novalidate>
+        <label for="passcode-input" class="sr-only">4桁パスコード</label>
+        <input
+          type="password"
+          id="passcode-input"
+          class="passcode-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="4"
+          placeholder="••••"
+          autocomplete="off"
+          aria-describedby="passcode-error"
+        >
+        <p id="passcode-error" class="passcode-error hidden" role="alert"></p>
+        <button type="submit" id="passcode-submit-btn" class="btn-passcode-submit">ロック解除</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-badge">SMASLO</span>
+          <h1 class="brand-title">設定判別ツール</h1>
+        </div>
+        <button type="button" id="reset-btn" class="btn-reset" aria-label="この機種の入力データをリセット">
+          リセット
+        </button>
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group control-machine">
+          <label for="machine-select" class="sr-only">機種選択</label>
+          <select id="machine-select" class="select-input" aria-label="機種を選択">
+            <option value="">機種を読み込み中...</option>
+          </select>
+        </div>
+
+        <div class="control-group control-prior" role="group" aria-label="事前確率モード">
+          <button type="button" class="prior-btn active" data-prior="even">均等</button>
+          <button type="button" class="prior-btn" data-prior="normal">通常日</button>
+          <button type="button" class="prior-btn" data-prior="event">特定日</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 上部固定ダッシュボード -->
+    <section id="dashboard" class="dashboard" aria-label="設定推測結果ダッシュボード">
+      <div class="dashboard-head">
+        <div class="dashboard-summary">
+          <span id="top-setting-badge" class="summary-pill summary-pill-main">推測待機中</span>
+          <span id="high-setting-badge" class="summary-pill">設定4+: -</span>
+          <span id="even-odd-badge" class="summary-pill">偶: -</span>
+        </div>
+        <div class="dashboard-actions">
+          <button type="button" id="copy-result-btn" class="btn-copy" aria-label="結果テキストをコピー">
+            結果コピー
+          </button>
+          <button type="button" id="toggle-dashboard-btn" class="btn-collapse" aria-expanded="true" aria-label="グラフを折りたたむ">
+            ▲
+          </button>
+        </div>
+      </div>
+
+      <div id="dashboard-bars" class="bars-grid" aria-live="polite">
+        <!-- JSで設定1〜6のバーを描画 -->
+      </div>
+
+      <div id="warning-banner" class="warning-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <!-- ローディング / エラー表示 -->
+      <div id="status-message" class="status-message hidden" role="status"></div>
+
+      <!-- 回転数入力セクション -->
+      <section class="panel" id="trials-section" aria-labelledby="trials-heading">
+        <div class="panel-header">
+          <h2 id="trials-heading" class="panel-title">回転数入力</h2>
+          <span class="panel-sub">分母となるゲーム数</span>
+        </div>
+        <div id="base-trials-container" class="trials-list">
+          <!-- JSで総ゲーム数・通常ゲーム数を描画 -->
+        </div>
+      </section>
+
+      <!-- カウンターセクション -->
+      <section class="panel" id="counters-section" aria-labelledby="counters-heading">
+        <div class="panel-header">
+          <h2 id="counters-heading" class="panel-title">小役・初当りカウンター</h2>
+          <span class="panel-sub">理論値は設定1〜6</span>
+        </div>
+        <div id="category-tabs" class="category-tabs" role="tablist" aria-label="カウンターカテゴリ">
+          <!-- JSでカテゴリタブを描画 -->
+        </div>
+        <div id="counters-container" class="counters-list">
+          <!-- JSでカウンターカードを描画 -->
+        </div>
+      </section>
+
+      <!-- 示唆・確定セクション -->
+      <section class="panel" id="confirmations-section" aria-labelledby="confirmations-heading">
+        <div class="panel-header">
+          <h2 id="confirmations-heading" class="panel-title">確定・否定系（ワンタップ）</h2>
+          <span class="panel-sub">ONで除外設定を0%化</span>
+        </div>
+        <div id="confirmations-container" class="chips-grid">
+          <!-- JSでトグルチップを描画 -->
+        </div>
+      </section>
+
+      <section class="panel" id="hints-section" aria-labelledby="hints-heading">
+        <div class="panel-header">
+          <h2 id="hints-heading" class="panel-title">示唆系カウント</h2>
+          <span class="panel-sub">回数に応じて尤度反映</span>
+        </div>
+        <div id="hints-container" class="hints-list">
+          <!-- JSで示唆カウンターを描画 -->
+        </div>
+      </section>
+
+      <!-- 機種メモ・解析情報 -->
+      <section class="panel panel-notes" id="notes-section" aria-labelledby="notes-heading">
+        <div class="panel-header">
+          <h2 id="notes-heading" class="panel-title">機種情報・判別メモ</h2>
+          <span id="machine-meta" class="panel-sub">-</span>
+        </div>
+        <p id="machine-notes" class="notes-text"></p>
+        <p class="disclaimer-text">
+          ※本ツールの推測値は入力データに基づく統計的目安（二項分布ベイズ推定）であり、設定や収支を保証するものではありません。示唆系の倍率はモデル上の重み付け値です。
+        </p>
+      </section>
+
+      <!-- 将来の収益化・note攻略記事リンク拡張枠 -->
+      <div id="monetization-slot" class="monetization-slot" aria-label="関連コンテンツ・攻略情報枠">
+        <div class="monetization-inner">
+          <span class="monetization-label">GUIDE / INFO</span>
+          <p class="monetization-title">攻略記事・詳細解析リンク拡張エリア</p>
+          <p class="monetization-desc">将来的にnote攻略記事リンクや関連バナーを配置できる予約スロットです。</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- リセット確認モーダル -->
+  <div id="reset-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <h3 id="reset-modal-title" class="modal-title">入力データをリセットしますか？</h3>
+      <p id="reset-modal-desc" class="modal-desc">現在選択中の機種の回転数・カウント・確定系チェックをすべて0に戻します。</p>
+      <div class="modal-actions">
+        <button type="button" id="reset-cancel-btn" class="btn-modal btn-modal-cancel">キャンセル</button>
+        <button type="button" id="reset-confirm-btn" class="btn-modal btn-modal-danger">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

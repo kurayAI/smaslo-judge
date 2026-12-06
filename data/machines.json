@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-06",
+  "machines": [
+    {
+      "id": "kabaneri_unato",
+      "name": "スマスロ 甲鉄城のカバネリ 海門決戦",
+      "shortName": "カバネリ 海門決戦",
+      "maker": "サミー（タイヨーエレック）",
+      "releaseDate": "2026-03-02",
+      "file": "data/machines/kabaneri_unato.json",
+      "badge": "定番"
+    },
+    {
+      "id": "sao2",
+      "name": "スマスロ ソードアート・オンラインⅡ（SAO2）",
+      "shortName": "SAO2",
+      "maker": "パオン・ディーピー（大都技研グループ）",
+      "releaseDate": "2026-06-08",
+      "file": "data/machines/sao2.json",
+      "badge": "偶数優遇"
+    },
+    {
+      "id": "god_eater_res",
+      "name": "スマスロ ゴッドイーター リザレクション",
+      "shortName": "ゴッドイーター",
+      "maker": "セブンリーグ（山佐ネクスト）",
+      "releaseDate": "2024-07-22",
+      "file": "data/machines/god_eater_res.json",
+      "badge": "人気"
+    },
+    {
+      "id": "seiya_junikyu",
+      "name": "L聖闘士星矢 黄金十二宮",
+      "shortName": "聖闘士星矢 黄金十二宮",
+      "maker": "サンスリー（SANYOグループ）",
+      "releaseDate": "2026-11-02",
+      "file": "data/machines/seiya_junikyu.json",
+      "badge": "新台"
+    },
+    {
+      "id": "godzilla_eva2",
+      "name": "Lパチスロ ゴジラ対エヴァンゲリオン 2",
+      "shortName": "ゴジエヴァ2",
+      "maker": "ビスティ（フィールズ）",
+      "releaseDate": "2026-11-02",
+      "file": "data/machines/godzilla_eva2.json",
+      "badge": "新台"
+    }
+  ]
+}
