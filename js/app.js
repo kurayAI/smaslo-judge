@@ -252,13 +252,17 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     }, 2200);
   }
 
-  /* ===== JSON読み込み ===== */
+  /* ===== JSON読み込み（オンラインfetch / オフライン埋め込み両対応） ===== */
   async function fetchJson(url) {
     const res = await fetch(url, { cache: 'no-cache' });
     if (!res.ok) {
       throw new Error('HTTP ' + res.status + ' (' + url + ')');
     }
     return res.json();
+  }
+
+  function getEmbeddedData() {
+    return window.SMASLO_EMBEDDED_DATA || null;
   }
 
   async function loadMachine(machineId) {
@@ -271,7 +275,12 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     try {
       let machineData = appState.machineCache[machineId];
       if (!machineData) {
-        machineData = await fetchJson(entry.file);
+        const embedded = getEmbeddedData();
+        if (embedded && embedded.machines && embedded.machines[machineId]) {
+          machineData = embedded.machines[machineId];
+        } else {
+          machineData = await fetchJson(entry.file);
+        }
         appState.machineCache[machineId] = machineData;
       }
       appState.currentMachine = machineData;
@@ -283,7 +292,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     } catch (err) {
       els.statusMessage.textContent =
         '機種データの読み込みに失敗しました: ' + err.message +
-        '（ローカルHTTPサーバー経由で開いているか確認してください）';
+        '（ローカルHTTPサーバー経由、またはオフライン単一HTML版で開いてください）';
       els.statusMessage.classList.remove('hidden');
     }
   }
@@ -659,6 +668,14 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     });
   }
 
+  function formatPrefixedLabelHtml(label) {
+    const match = String(label).match(/^(\[[^\]]+\])\s*(.*)$/);
+    if (!match) {
+      return escapeHtml(label);
+    }
+    return '<span class="prefix-tag">' + escapeHtml(match[1]) + '</span> ' + escapeHtml(match[2]);
+  }
+
   /* ===== 確定・否定系チップ描画 ===== */
   function renderConfirmations() {
     const machine = appState.currentMachine;
@@ -672,7 +689,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       btn.className = 'conf-chip' + (isActive ? ' active' : '');
       btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       btn.dataset.confId = conf.id;
-      btn.textContent = conf.label;
+      btn.innerHTML = '<span class="conf-chip-text">' + formatPrefixedLabelHtml(conf.label) + '</span>';
 
       btn.addEventListener('click', function () {
         const next = !state.confirmations[conf.id];
@@ -701,7 +718,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       info.className = 'hint-info';
       const label = document.createElement('div');
       label.className = 'hint-label';
-      label.textContent = hint.label;
+      label.innerHTML = formatPrefixedLabelHtml(hint.label);
       info.appendChild(label);
 
       const controls = document.createElement('div');
@@ -933,7 +950,10 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     }
 
     try {
-      const indexData = await fetchJson('data/machines.json');
+      const embedded = getEmbeddedData();
+      const indexData = embedded && embedded.index
+        ? embedded.index
+        : await fetchJson('data/machines.json');
       appState.indexList = indexData.machines || [];
       els.machineSelect.innerHTML = '';
 

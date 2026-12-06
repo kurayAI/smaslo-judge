@@ -956,6 +956,27 @@ body.is-locked .app-shell {
   border-color: var(--accent-amber);
 }
 
+.conf-chip-text {
+  line-height: 1.4;
+}
+
+.prefix-tag {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.conf-chip.active .prefix-tag {
+  background: rgba(245, 158, 11, 0.3);
+  color: #fde68a;
+}
+
 /* ===== 示唆系カウンター ===== */
 .hints-list {
   display: flex;

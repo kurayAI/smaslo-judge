@@ -4,7 +4,7 @@
   "shortName": "カバネリ 海門決戦",
   "maker": "サミー（タイヨーエレック）",
   "releaseDate": "2026-03-02",
-  "notes": "ボーナス初当り・ST初当りと通常時下段ベル（共通ベル）確率を軸に判別。ST終了画面（無名＋菖蒲・水着は設定6濃厚・5000G以降に出現率上昇傾向）やサミートロフィー、サブ液晶おみくじ（小吉・中吉・大吉）が強力な確定要素。※CZ個別の設定1〜6詳細数値は未公開のため未収録です。掲載数値は攻略メディア等の二次情報に基づきます。",
+  "notes": "ボーナス初当り・ST初当り・下段ベル（共通13枚ベル）・駿城ボナ単チャンス目からの3000pt獲得を数値判別の軸とする。ST終了画面（水着は設定6濃厚・5000G以降に出現率上昇）、サブ液晶おみくじ（アイテムくじの吉凶・否定アイテム）、カバネリボナ中サンド目ボイス＆キャラ紹介、サミートロフィー、獲得枚数OVER表示で絞り込む。※各CZ個別の設定1〜6詳細確率および黒煙りポイント獲得率（設定1:約50%〜設定6:約76%）の設定2〜5詳細値は未公開のため推測値を入れず未収録です。掲載数値は攻略メディア等の二次情報に基づきます。",
   "baseTrials": [
     {
       "id": "totalGames",
@@ -36,69 +36,178 @@
     },
     {
       "id": "gedan_bell",
-      "label": "下段ベル（共通ベル）",
+      "label": "下段ベル（共通13枚ベル）",
       "category": "小役",
       "denominatorType": "totalGames",
       "displayFormat": "fraction",
       "probs": [0.00825764, 0.00874126, 0.00886525, 0.00941620, 0.00959693, 0.01009082]
+    },
+    {
+      "id": "hayajiro_3000pt",
+      "label": "駿城ボナ・単チャンス目→3000pt獲得",
+      "category": "ボーナス",
+      "denominatorType": "selfTrials",
+      "trialLabel": "駿城ボナ中・単チャンス目回数",
+      "displayFormat": "percent",
+      "probs": [0.012, 0.020, 0.020, 0.020, 0.020, 0.023]
     }
   ],
   "confirmations": [
     {
+      "id": "screen_mizugi",
+      "label": "[ST終了] 無名＆菖蒲・水着（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
       "id": "trophy_bronze",
-      "label": "銅トロフィー（設定2以上）",
+      "label": "[トロフィー] サミー・銅（設定2以上）",
       "excludedSettings": [1]
     },
     {
       "id": "trophy_silver",
-      "label": "銀トロフィー（設定3以上）",
+      "label": "[トロフィー] サミー・銀（設定3以上）",
       "excludedSettings": [1, 2]
     },
     {
       "id": "trophy_gold",
-      "label": "金トロフィー（設定4以上）",
+      "label": "[トロフィー] サミー・金（設定4以上）",
       "excludedSettings": [1, 2, 3]
     },
     {
       "id": "trophy_kirin",
-      "label": "キリン柄トロフィー（設定5以上）",
+      "label": "[トロフィー] サミー・キリン柄（設定5以上）",
       "excludedSettings": [1, 2, 3, 4]
     },
     {
       "id": "trophy_rainbow",
-      "label": "虹トロフィー（設定6濃厚）",
-      "excludedSettings": [1, 2, 3, 4, 5]
-    },
-    {
-      "id": "screen_mizugi",
-      "label": "ST終了画面：無名＋菖蒲・水着（設定6濃厚）",
+      "label": "[トロフィー] サミー・虹（設定6濃厚）",
       "excludedSettings": [1, 2, 3, 4, 5]
     },
     {
       "id": "omikuji_shokichi",
-      "label": "おみくじ：小吉「下はない…」（設定2以上）",
+      "label": "[おみくじ] 小吉「下はない…」（設定2以上）",
       "excludedSettings": [1]
     },
     {
       "id": "omikuji_chukichi",
-      "label": "おみくじ：中吉「良き知らせ」（設定4以上）",
+      "label": "[おみくじ] 中吉「良き知らせ」（設定4以上）",
       "excludedSettings": [1, 2, 3]
     },
     {
       "id": "omikuji_daikichi",
-      "label": "おみくじ：大吉「最高の幸運」（設定6濃厚）",
+      "label": "[おみくじ] 大吉「最高の幸運」（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "omikuji_katana",
+      "label": "[おみくじ] 来栖の刀（設定2・3否定）",
+      "excludedSettings": [2, 3]
+    },
+    {
+      "id": "omikuji_kendama",
+      "label": "[おみくじ] 無名のけん玉（設定1・3否定）",
+      "excludedSettings": [1, 3]
+    },
+    {
+      "id": "voice_mumei_2plus",
+      "label": "[ボイス] サンド目・無名「やっぱりこの台…普通じゃないね」（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "voice_silent_5plus",
+      "label": "[ボイス] サンド目・ボイスなし（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "chara_biba_4plus",
+      "label": "[ボナ中] キャラ紹介：美馬（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "medal_456",
+      "label": "[枚数] 456枚OVER（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "medal_666",
+      "label": "[枚数] 666枚OVER（設定6濃厚）",
       "excludedSettings": [1, 2, 3, 4, 5]
     }
   ],
   "hints": [
     {
+      "id": "screen_default",
+      "label": "[ST終了] 鉄下駄（デフォルト）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
       "id": "screen_all",
-      "label": "ST終了画面：全員集合（高設定示唆）",
+      "label": "[ST終了] 甲鉄城メンバー全員集合（高設定示唆）",
       "weights": [1.0, 1.0, 1.1, 1.4, 1.6, 1.8]
     },
     {
+      "id": "omikuji_bow",
+      "label": "[おみくじ] 菖蒲の弓（高設定示唆・弱）",
+      "weights": [1.0, 1.0, 1.1, 1.3, 1.4, 1.5]
+    },
+    {
+      "id": "omikuji_butterfly",
+      "label": "[おみくじ] ミヤマカラスアゲハ（高設定示唆・強）",
+      "weights": [1.0, 1.0, 1.15, 1.6, 1.85, 2.1]
+    },
+    {
+      "id": "omikuji_jiketsu",
+      "label": "[おみくじ] 自決袋（設定1で出にくい）",
+      "weights": [0.4, 1.1, 1.1, 1.15, 1.15, 1.2]
+    },
+    {
+      "id": "omikuji_pistol",
+      "label": "[おみくじ] 無名の短銃（設定3で出にくい）",
+      "weights": [1.1, 1.1, 0.4, 1.15, 1.15, 1.2]
+    },
+    {
+      "id": "omikuji_tsuranuki",
+      "label": "[おみくじ] ツラヌキ筒（設定4で出にくい）",
+      "weights": [1.1, 1.1, 1.1, 0.4, 1.15, 1.2]
+    },
+    {
+      "id": "chara_male",
+      "label": "[ボナ中] キャラ紹介：男性・生駒/来栖/景之（奇数・3/5示唆）",
+      "weights": [1.05, 0.85, 1.3, 0.85, 1.35, 0.85]
+    },
+    {
+      "id": "chara_female",
+      "label": "[ボナ中] キャラ紹介：女性・無名/菖蒲/鰍＆侑那（偶数示唆）",
+      "weights": [0.85, 1.3, 0.85, 1.3, 0.85, 1.3]
+    },
+    {
+      "id": "voice_male_35",
+      "label": "[ボイス] サンド目・男性・景之除く（設定3・5示唆）",
+      "weights": [1.0, 0.85, 1.35, 0.85, 1.35, 0.85]
+    },
+    {
+      "id": "voice_female_even",
+      "label": "[ボイス] サンド目・女性・無名特定除く（偶数示唆）",
+      "weights": [0.85, 1.3, 0.85, 1.3, 0.85, 1.3]
+    },
+    {
+      "id": "voice_kageyuki_weak",
+      "label": "[ボイス] サンド目・景之「なぜ言わなかった 私をヒトだと！」（高設定示唆・弱）",
+      "weights": [1.0, 1.0, 1.1, 1.3, 1.35, 1.45]
+    },
+    {
+      "id": "voice_kageyuki_mid",
+      "label": "[ボイス] サンド目・景之「私は…ヒトか、カバネか!?」（高設定示唆・中）",
+      "weights": [1.0, 1.0, 1.15, 1.5, 1.65, 1.8]
+    },
+    {
+      "id": "voice_kageyuki_strong",
+      "label": "[ボイス] サンド目・景之「今年は最後かな」（高設定示唆・強）",
+      "weights": [1.0, 1.0, 1.15, 1.7, 1.95, 2.2]
+    },
+    {
       "id": "cycle3_hit",
-      "label": "3周期目ボーナス当選（高設定期待度UP）",
+      "label": "[周期] 3周期目ボーナス当選（高設定期待度UP）",
       "weights": [1.0, 1.05, 1.1, 1.3, 1.4, 1.5]
     }
   ]
