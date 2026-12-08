@@ -1,0 +1,275 @@
+{
+  "id": "tokyo_ghoul",
+  "name": "L 東京喰種（スマスロ）",
+  "shortName": "東京喰種",
+  "maker": "スパイキー（製造：クロスアルファ）",
+  "releaseDate": "2025-02-03",
+  "updatedAt": "2026-12-08",
+  "referenceSiteName": "ちょんぼりすた",
+  "referenceUrl": "https://chonborista.com/slot/spiky/226073/",
+  "notes": "AT初当り（1/394.4〜1/261.3）・CZ合算（1/262.6〜1/203.7）・100G以内CZ当選率（19.58%〜36.01%・約1.8倍差）・エピソードボーナス（1/6620.2〜1/2639.5）・リプレイからのAT直撃（1/28460.6〜1/7036.8・約4倍差）の5指標を数値判別の軸とする。AT終了画面・CZ終了カード・月山招待状・ナミちゃんトロフィー・獲得枚数OVER（1000-7 OVER含む）・エンディング中カードによる特定設定否定＆確定演出が豊富。※CZ個別内訳のうち上位CZ「大喰いの利世」（設定1:1/2079.1〜設定6:1/1074.9）は設定2〜5詳細値省略のためCZ合算で収録。掲載数値は攻略メディア等の二次情報に基づきます。",
+  "baseTrials": [
+    {
+      "id": "totalGames",
+      "label": "総ゲーム数",
+      "shortLabel": "総G"
+    },
+    {
+      "id": "normalGames",
+      "label": "通常ゲーム数",
+      "shortLabel": "通常G"
+    }
+  ],
+  "counters": [
+    {
+      "id": "at_first",
+      "label": "AT初当り",
+      "category": "初当り",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00253550, 0.00262812, 0.00280112, 0.00306843, 0.00343407, 0.00382702]
+    },
+    {
+      "id": "cz_total",
+      "label": "CZ合算（レミニセンス＋大喰いの利世）",
+      "category": "CZ",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00380807, 0.00391236, 0.00405680, 0.00429000, 0.00462107, 0.00490918]
+    },
+    {
+      "id": "cz_within_100g",
+      "label": "100G以内のCZ当選（朝一除く）",
+      "category": "CZ",
+      "denominatorType": "selfTrials",
+      "trialLabel": "通常・100G到達回数（朝一除く）",
+      "displayFormat": "percent",
+      "probs": [0.1958, 0.2104, 0.2315, 0.2637, 0.3196, 0.3601]
+    },
+    {
+      "id": "episode_bonus",
+      "label": "エピソードボーナス出現",
+      "category": "初当り",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00015105, 0.00017008, 0.00019552, 0.00024615, 0.00031579, 0.00037886]
+    },
+    {
+      "id": "replay_at_direct",
+      "label": "リプレイからのAT直撃",
+      "category": "初当り",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00003514, 0.00004089, 0.00005527, 0.00008320, 0.00011607, 0.00014211]
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "at_end_rize",
+      "label": "[AT終了] 神代利世（設定1否定）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "at_end_kaneki_touka",
+      "label": "[AT終了] 金木研＆霧嶋董香・金枠（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "at_end_anteiku_all",
+      "label": "[AT終了] あんていく全員集合・虹枠（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "cz_card_juzo",
+      "label": "[CZ終了カード] 鈴屋什造（偶数設定濃厚）",
+      "excludedSettings": [1, 3, 5]
+    },
+    {
+      "id": "cz_card_owl",
+      "label": "[CZ終了カード] 梟・金枠（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "cz_card_arima",
+      "label": "[CZ終了カード] 有馬貴将・虹枠（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "inv_not1",
+      "label": "[招待状] 不思議な香りだ…（設定1否定）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "inv_not2",
+      "label": "[招待状] 君はなかなかの活字中毒らしいね（設定2否定）",
+      "excludedSettings": [2]
+    },
+    {
+      "id": "inv_not3",
+      "label": "[招待状] 本は良いよね…（設定3否定）",
+      "excludedSettings": [3]
+    },
+    {
+      "id": "inv_not4",
+      "label": "[招待状] 僕としたことがすまない（設定4否定）",
+      "excludedSettings": [4]
+    },
+    {
+      "id": "inv_4plus",
+      "label": "[招待状] 存分に楽しもうじゃないか（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "inv_6",
+      "label": "[招待状] 特別な夜を楽しもうじゃないか（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "trophy_black",
+      "label": "[トロフィー] ナミちゃん・黒（設定2以上・次回トロフィー濃厚）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "trophy_bronze",
+      "label": "[トロフィー] ナミちゃん・銅（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "trophy_silver",
+      "label": "[トロフィー] ナミちゃん・銀（設定3以上）",
+      "excludedSettings": [1, 2]
+    },
+    {
+      "id": "trophy_gold",
+      "label": "[トロフィー] ナミちゃん・金（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "trophy_ghoul",
+      "label": "[トロフィー] ナミちゃん・喰種柄（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "trophy_rainbow",
+      "label": "[トロフィー] ナミちゃん・虹（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "medal_456",
+      "label": "[枚数] 456 OVER（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "medal_666",
+      "label": "[枚数] 666 OVER（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "medal_1000_7",
+      "label": "[枚数] 1000-7 OVER・993枚到達（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "ed_bronze_juzo",
+      "label": "[EDカード] 銅・鈴屋什造（設定1否定）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "ed_bronze_takatsuki",
+      "label": "[EDカード] 銅・高槻泉（設定2否定）",
+      "excludedSettings": [2]
+    },
+    {
+      "id": "ed_bronze_owl",
+      "label": "[EDカード] 銅・梟（設定3否定）",
+      "excludedSettings": [3]
+    },
+    {
+      "id": "ed_eto_not4",
+      "label": "[EDカード] 銅/銀・エト（設定4否定）",
+      "excludedSettings": [4]
+    },
+    {
+      "id": "ed_silver_kaneki",
+      "label": "[EDカード] 銀・金木研（設定3以上）",
+      "excludedSettings": [1, 2]
+    },
+    {
+      "id": "ed_gold_rize",
+      "label": "[EDカード] 金・神代利世（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "ed_gold_one_eyed_owl",
+      "label": "[EDカード] 金・隻眼の梟（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "ed_rainbow_arima",
+      "label": "[EDカード] 虹・有馬貴将（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    }
+  ],
+  "hints": [
+    {
+      "id": "at_end_default",
+      "label": "[AT終了] 金木研（デフォルト）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
+      "id": "at_end_amon_mado",
+      "label": "[AT終了] 亜門鋼太朗＆真戸暁（奇数示唆）",
+      "weights": [1.3, 0.8, 1.3, 0.8, 1.3, 0.8]
+    },
+    {
+      "id": "at_end_juzo_shinohara",
+      "label": "[AT終了] 鈴屋什造＆篠原幸紀（偶数示唆）",
+      "weights": [0.8, 1.3, 0.8, 1.3, 0.8, 1.3]
+    },
+    {
+      "id": "at_end_hinami_ryoko",
+      "label": "[AT終了] 笛口雛実＆笛口リョーコ（高設定示唆・弱）",
+      "weights": [1.0, 1.0, 1.1, 1.3, 1.35, 1.45]
+    },
+    {
+      "id": "at_end_yomo_itori_uta",
+      "label": "[AT終了] 四方蓮示＆イトリ＆ウタ（高設定示唆・強）",
+      "weights": [1.0, 1.0, 1.15, 1.6, 1.85, 2.1]
+    },
+    {
+      "id": "inv_even",
+      "label": "[招待状] 偶にはディナーでもどうだい？（偶数示唆）",
+      "weights": [0.8, 1.3, 0.8, 1.3, 0.8, 1.3]
+    },
+    {
+      "id": "ed_white_weak",
+      "label": "[EDカード] 白・金木/董香/雛実 等（奇数示唆・弱）",
+      "weights": [1.25, 0.85, 1.25, 0.85, 1.25, 0.85]
+    },
+    {
+      "id": "ed_white_strong",
+      "label": "[EDカード] 白・芳村/四方/ウタ 等（奇数示唆・強）",
+      "weights": [1.45, 0.7, 1.45, 0.7, 1.45, 0.7]
+    },
+    {
+      "id": "ed_blue_weak",
+      "label": "[EDカード] 青・金木/董香/ナキ 等（偶数示唆・弱）",
+      "weights": [0.85, 1.25, 0.85, 1.25, 0.85, 1.25]
+    },
+    {
+      "id": "ed_blue_strong",
+      "label": "[EDカード] 青・亜門/篠原/真戸 等（偶数示唆・強）",
+      "weights": [0.7, 1.45, 0.7, 1.45, 0.7, 1.45]
+    },
+    {
+      "id": "ed_red_weak",
+      "label": "[EDカード] 赤・金木/董香/ヤモリ/絢都（高設定示唆・弱）",
+      "weights": [1.0, 1.0, 1.1, 1.3, 1.4, 1.5]
+    },
+    {
+      "id": "ed_red_strong",
+      "label": "[EDカード] 赤・鯱/亜門/篠原/什造（高設定示唆・強）",
+      "weights": [1.0, 1.0, 1.15, 1.6, 1.85, 2.1]
+    }
+  ]
+}

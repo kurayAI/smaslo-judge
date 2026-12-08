@@ -11,7 +11,7 @@ const ACCESS_PASSCODE = '2026';              // 全体ロック用（REQUIRE_PAS
 const FORCE_PRO_UNLOCKED = false;            // オフライン自分用ビルド時に build_mobile.js が true へ置換
 const PRO_PASSCODE = '2026';                 // Pro版パスコード（note / BOOTH で購入者へ案内）
 const PRO_GUIDE_URL = '#note-url';           // note攻略記事・BOOTH案内URL（公開時に実URLへ差し替え）
-const DATA_CACHE_VERSION = '20261208-2';     // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
+const DATA_CACHE_VERSION = '20261208-3';     // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
 const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
 const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
 
@@ -230,10 +230,10 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     if (els.proModalDesc) {
       if (targetEntry) {
         els.proModalDesc.textContent =
-          '「' + targetEntry.name + '」はPro版対象機種です。note / BOOTH で公開中のProパスコードを入力すると全5機種が解放され、広告・案内枠も非表示になります。';
+          '「' + targetEntry.name + '」はPro版対象機種です。note / BOOTH で公開中のProパスコードを入力すると全6機種が解放され、広告・案内枠も非表示になります。';
       } else {
         els.proModalDesc.textContent =
-          'note / BOOTH で公開中のProパスコードを入力すると、全5機種が解放され画面下部の広告・案内枠が非表示になります。';
+          'note / BOOTH で公開中のProパスコードを入力すると、全6機種が解放され画面下部の広告・案内枠が非表示になります。';
       }
     }
 
@@ -1113,7 +1113,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     if (els.proStatusBtn) {
       els.proStatusBtn.addEventListener('click', function () {
         if (isProUnlocked()) {
-          showToast('Pro版 認証済（全5機種解放・広告非表示）');
+          showToast('Pro版 認証済（全6機種解放・広告非表示）');
         } else {
           openProModal(null);
         }
