@@ -11,7 +11,7 @@ const ACCESS_PASSCODE = '2026';              // 全体ロック用（REQUIRE_PAS
 const FORCE_PRO_UNLOCKED = false;            // オフライン自分用ビルド時に build_mobile.js が true へ置換
 const PRO_PASSCODE = '2026';                 // Pro版パスコード（note / BOOTH で購入者へ案内）
 const PRO_GUIDE_URL = '#note-url';           // note攻略記事・BOOTH案内URL（公開時に実URLへ差し替え）
-const DATA_CACHE_VERSION = '20261208';       // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
+const DATA_CACHE_VERSION = '20261208-2';     // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
 const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
 const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
 
@@ -42,6 +42,8 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
   // DOM参照
   const els = {
     machineSelect: document.getElementById('machine-select'),
+    referenceBar: document.getElementById('reference-bar'),
+    referenceLink: document.getElementById('reference-link'),
     priorBtns: Array.from(document.querySelectorAll('.prior-btn')),
     faqBtn: document.getElementById('faq-btn'),
     proStatusBtn: document.getElementById('pro-status-btn'),
@@ -423,9 +425,8 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     return window.SMASLO_EMBEDDED_DATA || null;
   }
 
-  function getCacheVersionTag(entry) {
-    const raw = (entry && entry.updatedAt) || (appState.indexData && appState.indexData.updatedAt) || DATA_CACHE_VERSION;
-    return String(raw).replace(/[^0-9A-Za-z]/g, '') || DATA_CACHE_VERSION;
+  function getCacheVersionTag() {
+    return DATA_CACHE_VERSION;
   }
 
   async function loadMachine(machineId) {
@@ -932,11 +933,28 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     });
   }
 
-  /* ===== 機種メモ＆解析更新日描画 ===== */
+  /* ===== 機種メモ＆外部参照リンク＆解析更新日描画 ===== */
+  function renderReferenceLink() {
+    if (!els.referenceBar || !els.referenceLink) return;
+    const machine = appState.currentMachine;
+    const url = machine && machine.referenceUrl;
+    const siteName = (machine && machine.referenceSiteName) || '攻略サイト';
+    if (url && /^https?:\/\//i.test(url)) {
+      els.referenceLink.setAttribute('href', url);
+      els.referenceLink.setAttribute('target', '_blank');
+      els.referenceLink.setAttribute('rel', 'noopener noreferrer');
+      els.referenceLink.textContent = siteName + ' で見る ↗';
+      els.referenceBar.classList.remove('hidden');
+    } else {
+      els.referenceBar.classList.add('hidden');
+    }
+  }
+
   function renderNotes() {
     const machine = appState.currentMachine;
     els.machineMeta.textContent = machine.maker + ' / 導入:' + machine.releaseDate;
     els.machineNotes.textContent = machine.notes || '';
+    renderReferenceLink();
 
     const updatedAt = machine.updatedAt || (appState.indexData && appState.indexData.updatedAt) || '2026-12-08';
     if (els.dataUpdatedText) {
