@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <title>スマスロ設定判別ツール | リアルタイム推測＆小役カウンター</title>
+  <style>
+:root {
+  --bg-base: #0b0f17;
+  --bg-panel: #131a27;
+  --bg-elevated: #1b2436;
+  --bg-input: #0e1420;
+  --border-subtle: #243047;
+  --border-strong: #354768;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent-cyan: #38bdf8;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-rose: #f43f5e;
+  --accent-violet: #a78bfa;
+
+  --bar-s1: #64748b;
+  --bar-s2: #60a5fa;
+  --bar-s3: #34d399;
+  --bar-s4: #fbbf24;
+  --bar-s5: #fb923c;
+  --bar-s6: #f43f5e;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+body.is-locked .app-shell {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ===== テスト公開用パスコードオーバーレイ ===== */
+.passcode-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: radial-gradient(circle at top, #131d31 0%, #0b0f17 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.passcode-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.passcode-title {
+  margin: 10px 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.passcode-desc {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.passcode-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.passcode-input {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.45em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.passcode-input::placeholder {
+  color: var(--text-muted);
+  letter-spacing: 0.35em;
+}
+
+.passcode-input:focus {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 1px;
+  border-color: var(--accent-cyan);
+}
+
+.passcode-input.is-error {
+  border-color: var(--accent-rose);
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25);
+}
+
+.passcode-error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fda4af;
+}
+
+.btn-passcode-submit {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  border: 1px solid #38bdf8;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.btn-passcode-submit:active {
+  transform: scale(0.98);
+  background: #0284c7;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ===== ヘッダー ===== */
+.app-header {
+  padding: 12px 12px 10px;
+  background: linear-gradient(180deg, #101726 0%, #0b0f17 100%);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #0284c7, #6366f1);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-reset {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fda4af;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.08s ease;
+}
+
+.btn-reset:active {
+  background: rgba(244, 63, 94, 0.25);
+  transform: scale(0.97);
+}
+
+.header-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.select-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 34px 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-elevated);
+  background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%),
+    linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+  background-position: calc(100% - 16px) 19px, calc(100% - 11px) 19px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  appearance: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.select-input:focus {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 1px;
+}
+
+.control-prior {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.prior-btn {
+  min-height: 36px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.prior-btn.active {
+  background: var(--accent-cyan);
+  color: #08121f;
+}
+
+/* ===== 上部固定ダッシュボード ===== */
+.dashboard {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 10px 12px;
+  background: rgba(15, 22, 35, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.dashboard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.dashboard.is-collapsed .dashboard-head {
+  margin-bottom: 0;
+}
+
+.dashboard-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.summary-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summary-pill-main {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.summary-pill-conflict {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: rgba(244, 63, 94, 0.6);
+  color: #fda4af;
+}
+
+.dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-copy {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-copy:active {
+  background: rgba(16, 185, 129, 0.3);
+}
+
+.btn-collapse {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bars-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dashboard.is-collapsed .bars-grid {
+  display: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 56px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.bar-row.is-top {
+  background: rgba(56, 189, 248, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
+}
+
+.bar-row.is-excluded {
+  opacity: 0.42;
+}
+
+.bar-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-row.is-top .bar-label {
+  color: #fff;
+}
+
+.bar-row.is-excluded .bar-label {
+  text-decoration: line-through;
+}
+
+.bar-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: #0b101b;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bar-fill.s1 { background: var(--bar-s1); }
+.bar-fill.s2 { background: var(--bar-s2); }
+.bar-fill.s3 { background: var(--bar-s3); }
+.bar-fill.s4 { background: var(--bar-s4); }
+.bar-fill.s5 { background: var(--bar-s5); }
+.bar-fill.s6 { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+
+.bar-row.is-top .bar-fill {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+}
+
+.bar-value {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.bar-row.is-top .bar-value {
+  color: #7dd3fc;
+}
+
+.bar-row.is-excluded .bar-value {
+  color: var(--text-muted);
+}
+
+.warning-banner {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* ===== メインコンテンツ ===== */
+.main-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.status-message {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fecdd3;
+  font-size: 13px;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.panel-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ===== 回転数入力 ===== */
+.trials-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trial-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+.trial-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.trial-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.trial-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trial-input {
+  width: 110px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.trial-input:focus {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 1px;
+}
+
+.trial-unit {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.quick-btns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.btn-quick {
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #222e44;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+}
+
+.btn-quick:active {
+  background: #2f405e;
+  transform: scale(0.97);
+}
+
+.btn-quick-minus {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+}
+
+.btn-quick-minus:active {
+  background: rgba(244, 63, 94, 0.25);
+}
+
+/* ===== カテゴリタブ ===== */
+.category-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+
+.category-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-tab {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cat-tab.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--accent-cyan);
+  color: #bae6fd;
+}
+
+/* ===== カウンターカード ===== */
+.counters-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.counter-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 11px;
+}
+
+.counter-card.has-warning {
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+.counter-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.counter-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.counter-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.counter-cat {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(167, 139, 250, 0.16);
+  color: #ddd6fe;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.counter-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.counter-stats {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter-count {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.counter-count small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-left: 2px;
+}
+
+.counter-rate {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+.counter-theory {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.counter-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-step {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+
+.btn-step:active {
+  transform: scale(0.95);
+}
+
+.btn-minus {
+  width: 44px;
+  height: 52px;
+  background: rgba(100, 116, 139, 0.18);
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.btn-minus:active {
+  background: rgba(100, 116, 139, 0.35);
+}
+
+.btn-plus {
+  width: 64px;
+  height: 52px;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  border-color: #38bdf8;
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 3px 10px rgba(14, 165, 233, 0.28);
+}
+
+.btn-plus:active {
+  background: #0284c7;
+}
+
+/* 独自試行数（selfTrials）行 */
+.self-trial-row {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.self-trial-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.self-trial-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  margin-left: 6px;
+}
+
+.self-trial-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-step-sm {
+  height: 38px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-step-sm.btn-minus {
+  width: 40px;
+  font-size: 14px;
+}
+
+.btn-step-sm.btn-plus-sub {
+  width: 56px;
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+  font-size: 15px;
+}
+
+/* 設定1〜6理論値詳細トグル */
+.theory-details {
+  margin-top: 8px;
+}
+
+.theory-summary {
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.theory-table {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.theory-cell {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 4px 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.theory-cell span:first-child {
+  color: var(--text-muted);
+}
+
+.theory-cell span:last-child {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.counter-warn-text {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #fcd34d;
+}
+
+/* ===== 確定・否定チップ ===== */
+.chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.conf-chip {
+  min-height: 40px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.conf-chip::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--text-muted);
+  flex-shrink: 0;
+}
+
+.conf-chip.active {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: var(--accent-amber);
+  color: #fef3c7;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+.conf-chip.active::before {
+  background: var(--accent-amber);
+  border-color: var(--accent-amber);
+}
+
+.conf-chip-text {
+  line-height: 1.4;
+}
+
+.prefix-tag {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.conf-chip.active .prefix-tag {
+  background: rgba(245, 158, 11, 0.3);
+  color: #fde68a;
+}
+
+/* ===== 示唆系カウンター ===== */
+.hints-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.hint-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.hint-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.hint-count-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hint-count {
+  min-width: 28px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-emerald);
+}
+
+.hint-count.is-zero {
+  color: var(--text-muted);
+}
+
+.btn-hint {
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-hint-minus {
+  width: 40px;
+  background: rgba(100, 116, 139, 0.18);
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.btn-hint-plus {
+  width: 50px;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+  font-size: 17px;
+}
+
+/* ===== 機種メモ ===== */
+.panel-notes {
+  background: #101623;
+}
+
+.notes-text {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.disclaimer-text {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ===== 拡張枠（monetization-slot） ===== */
+.monetization-slot {
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-strong);
+  background: linear-gradient(135deg, rgba(19, 26, 39, 0.9), rgba(27, 36, 54, 0.7));
+  padding: 14px;
+}
+
+.monetization-inner {
+  text-align: center;
+}
+
+.monetization-label {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent-cyan);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.monetization-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.monetization-desc {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ===== モーダル ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4, 7, 13, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.modal-desc {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-modal {
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-modal-cancel {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.btn-modal-danger {
+  background: var(--accent-rose);
+  border-color: var(--accent-rose);
+  color: #fff;
+}
+
+/* ===== トースト ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 120;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #1e293b;
+  border: 1px solid var(--accent-emerald);
+  color: #ecfdf5;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+  </style>
+</head>
+<body>
+  <!-- テスト公開用 簡易パスコードロックゲート -->
+  <div id="passcode-overlay" class="passcode-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
+    <div class="passcode-card">
+      <span class="brand-badge">TEST ACCESS</span>
+      <h2 id="passcode-title" class="passcode-title">テスト版アクセスロック</h2>
+      <p class="passcode-desc">4桁のパスコードを入力してロックを解除してください。</p>
+      <form id="passcode-form" class="passcode-form" autocomplete="off" novalidate>
+        <label for="passcode-input" class="sr-only">4桁パスコード</label>
+        <input
+          type="password"
+          id="passcode-input"
+          class="passcode-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="4"
+          placeholder="••••"
+          autocomplete="off"
+          aria-describedby="passcode-error"
+        >
+        <p id="passcode-error" class="passcode-error hidden" role="alert"></p>
+        <button type="submit" id="passcode-submit-btn" class="btn-passcode-submit">ロック解除</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-badge">SMASLO</span>
+          <h1 class="brand-title">設定判別ツール</h1>
+        </div>
+        <button type="button" id="reset-btn" class="btn-reset" aria-label="この機種の入力データをリセット">
+          リセット
+        </button>
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group control-machine">
+          <label for="machine-select" class="sr-only">機種選択</label>
+          <select id="machine-select" class="select-input" aria-label="機種を選択">
+            <option value="">機種を読み込み中...</option>
+          </select>
+        </div>
+
+        <div class="control-group control-prior" role="group" aria-label="事前確率モード">
+          <button type="button" class="prior-btn active" data-prior="even">均等</button>
+          <button type="button" class="prior-btn" data-prior="normal">通常日</button>
+          <button type="button" class="prior-btn" data-prior="event">特定日</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 上部固定ダッシュボード -->
+    <section id="dashboard" class="dashboard" aria-label="設定推測結果ダッシュボード">
+      <div class="dashboard-head">
+        <div class="dashboard-summary">
+          <span id="top-setting-badge" class="summary-pill summary-pill-main">推測待機中</span>
+          <span id="high-setting-badge" class="summary-pill">設定4+: -</span>
+          <span id="even-odd-badge" class="summary-pill">偶: -</span>
+        </div>
+        <div class="dashboard-actions">
+          <button type="button" id="copy-result-btn" class="btn-copy" aria-label="結果テキストをコピー">
+            結果コピー
+          </button>
+          <button type="button" id="toggle-dashboard-btn" class="btn-collapse" aria-expanded="true" aria-label="グラフを折りたたむ">
+            ▲
+          </button>
+        </div>
+      </div>
+
+      <div id="dashboard-bars" class="bars-grid" aria-live="polite">
+        <!-- JSで設定1〜6のバーを描画 -->
+      </div>
+
+      <div id="warning-banner" class="warning-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <!-- ローディング / エラー表示 -->
+      <div id="status-message" class="status-message hidden" role="status"></div>
+
+      <!-- 回転数入力セクション -->
+      <section class="panel" id="trials-section" aria-labelledby="trials-heading">
+        <div class="panel-header">
+          <h2 id="trials-heading" class="panel-title">回転数入力</h2>
+          <span class="panel-sub">分母となるゲーム数</span>
+        </div>
+        <div id="base-trials-container" class="trials-list">
+          <!-- JSで総ゲーム数・通常ゲーム数を描画 -->
+        </div>
+      </section>
+
+      <!-- カウンターセクション -->
+      <section class="panel" id="counters-section" aria-labelledby="counters-heading">
+        <div class="panel-header">
+          <h2 id="counters-heading" class="panel-title">小役・初当りカウンター</h2>
+          <span class="panel-sub">理論値は設定1〜6</span>
+        </div>
+        <div id="category-tabs" class="category-tabs" role="tablist" aria-label="カウンターカテゴリ">
+          <!-- JSでカテゴリタブを描画 -->
+        </div>
+        <div id="counters-container" class="counters-list">
+          <!-- JSでカウンターカードを描画 -->
+        </div>
+      </section>
+
+      <!-- 示唆・確定セクション -->
+      <section class="panel" id="confirmations-section" aria-labelledby="confirmations-heading">
+        <div class="panel-header">
+          <h2 id="confirmations-heading" class="panel-title">確定・否定系（ワンタップ）</h2>
+          <span class="panel-sub">ONで除外設定を0%化</span>
+        </div>
+        <div id="confirmations-container" class="chips-grid">
+          <!-- JSでトグルチップを描画 -->
+        </div>
+      </section>
+
+      <section class="panel" id="hints-section" aria-labelledby="hints-heading">
+        <div class="panel-header">
+          <h2 id="hints-heading" class="panel-title">示唆系カウント</h2>
+          <span class="panel-sub">回数に応じて尤度反映</span>
+        </div>
+        <div id="hints-container" class="hints-list">
+          <!-- JSで示唆カウンターを描画 -->
+        </div>
+      </section>
+
+      <!-- 機種メモ・解析情報 -->
+      <section class="panel panel-notes" id="notes-section" aria-labelledby="notes-heading">
+        <div class="panel-header">
+          <h2 id="notes-heading" class="panel-title">機種情報・判別メモ</h2>
+          <span id="machine-meta" class="panel-sub">-</span>
+        </div>
+        <p id="machine-notes" class="notes-text"></p>
+        <p class="disclaimer-text">
+          ※本ツールの推測値は入力データに基づく統計的目安（二項分布ベイズ推定）であり、設定や収支を保証するものではありません。示唆系の倍率はモデル上の重み付け値です。
+        </p>
+      </section>
+
+      <!-- 将来の収益化・note攻略記事リンク拡張枠 -->
+      <div id="monetization-slot" class="monetization-slot" aria-label="関連コンテンツ・攻略情報枠">
+        <div class="monetization-inner">
+          <span class="monetization-label">GUIDE / INFO</span>
+          <p class="monetization-title">攻略記事・詳細解析リンク拡張エリア</p>
+          <p class="monetization-desc">将来的にnote攻略記事リンクや関連バナーを配置できる予約スロットです。</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- リセット確認モーダル -->
+  <div id="reset-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <h3 id="reset-modal-title" class="modal-title">入力データをリセットしますか？</h3>
+      <p id="reset-modal-desc" class="modal-desc">現在選択中の機種の回転数・カウント・確定系チェックをすべて0に戻します。</p>
+      <div class="modal-actions">
+        <button type="button" id="reset-cancel-btn" class="btn-modal btn-modal-cancel">キャンセル</button>
+        <button type="button" id="reset-confirm-btn" class="btn-modal btn-modal-danger">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+  window.SMASLO_EMBEDDED_DATA = {"builtAt":"2026-12-06T11:24:56.478Z","offlineMode":true,"index":{"version":"1.0.0","updatedAt":"2026-12-06","machines":[{"id":"kabaneri_unato","name":"スマスロ 甲鉄城のカバネリ 海門決戦","shortName":"カバネリ 海門決戦","maker":"サミー（タイヨーエレック）","releaseDate":"2026-03-02","file":"data/machines/kabaneri_unato.json","badge":"定番"},{"id":"sao2","name":"スマスロ ソードアート・オンラインⅡ（SAO2）","shortName":"SAO2","maker":"パオン・ディーピー（大都技研グループ）","releaseDate":"2026-06-08","file":"data/machines/sao2.json","badge":"偶数優遇"},{"id":"god_eater_res","name":"スマスロ ゴッドイーター リザレクション","shortName":"ゴッドイーター","maker":"セブンリーグ（山佐ネクスト）","releaseDate":"2024-07-22","file":"data/machines/god_eater_res.json","badge":"人気"},{"id":"seiya_junikyu","name":"L聖闘士星矢 黄金十二宮","shortName":"聖闘士星矢 黄金十二宮","maker":"サンスリー（SANYOグループ）","releaseDate":"2026-11-02","file":"data/machines/seiya_junikyu.json","badge":"新台"},{"id":"godzilla_eva2","name":"Lパチスロ ゴジラ対エヴァンゲリオン 2","shortName":"ゴジエヴァ2","maker":"ビスティ（フィールズ）","releaseDate":"2026-11-02","file":"data/machines/godzilla_eva2.json","badge":"新台"}]},"machines":{"kabaneri_unato":{"id":"kabaneri_unato","name":"スマスロ 甲鉄城のカバネリ 海門決戦","shortName":"カバネリ 海門決戦","maker":"サミー（タイヨーエレック）","releaseDate":"2026-03-02","notes":"ボーナス初当り・ST初当り・下段ベル（共通13枚ベル）・駿城ボナ単チャンス目からの3000pt獲得を数値判別の軸とする。ST終了画面（水着は設定6濃厚・5000G以降に出現率上昇）、サブ液晶おみくじ（アイテムくじの吉凶・否定アイテム）、カバネリボナ中サンド目ボイス＆キャラ紹介、サミートロフィー、獲得枚数OVER表示で絞り込む。※各CZ個別の設定1〜6詳細確率および黒煙りポイント獲得率（設定1:約50%〜設定6:約76%）の設定2〜5詳細値は未公開のため推測値を入れず未収録です。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"bonus_first","label":"ボーナス初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00393391,0.00412712,0.00417362,0.0046729,0.00492126,0.00512558]},{"id":"st_first","label":"ST初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00236686,0.00246366,0.00250815,0.00279955,0.00300661,0.00313972]},{"id":"gedan_bell","label":"下段ベル（共通13枚ベル）","category":"小役","denominatorType":"totalGames","displayFormat":"fraction","probs":[0.00825764,0.00874126,0.00886525,0.0094162,0.00959693,0.01009082]},{"id":"hayajiro_3000pt","label":"駿城ボナ・単チャンス目→3000pt獲得","category":"ボーナス","denominatorType":"selfTrials","trialLabel":"駿城ボナ中・単チャンス目回数","displayFormat":"percent","probs":[0.012,0.02,0.02,0.02,0.02,0.023]}],"confirmations":[{"id":"screen_mizugi","label":"[ST終了] 無名＆菖蒲・水着（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"trophy_bronze","label":"[トロフィー] サミー・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] サミー・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] サミー・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kirin","label":"[トロフィー] サミー・キリン柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] サミー・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"omikuji_shokichi","label":"[おみくじ] 小吉「下はない…」（設定2以上）","excludedSettings":[1]},{"id":"omikuji_chukichi","label":"[おみくじ] 中吉「良き知らせ」（設定4以上）","excludedSettings":[1,2,3]},{"id":"omikuji_daikichi","label":"[おみくじ] 大吉「最高の幸運」（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"omikuji_katana","label":"[おみくじ] 来栖の刀（設定2・3否定）","excludedSettings":[2,3]},{"id":"omikuji_kendama","label":"[おみくじ] 無名のけん玉（設定1・3否定）","excludedSettings":[1,3]},{"id":"voice_mumei_2plus","label":"[ボイス] サンド目・無名「やっぱりこの台…普通じゃないね」（設定2以上）","excludedSettings":[1]},{"id":"voice_silent_5plus","label":"[ボイス] サンド目・ボイスなし（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"chara_biba_4plus","label":"[ボナ中] キャラ紹介：美馬（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_456","label":"[枚数] 456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"[枚数] 666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[ST終了] 鉄下駄（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_all","label":"[ST終了] 甲鉄城メンバー全員集合（高設定示唆）","weights":[1,1,1.1,1.4,1.6,1.8]},{"id":"omikuji_bow","label":"[おみくじ] 菖蒲の弓（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.4,1.5]},{"id":"omikuji_butterfly","label":"[おみくじ] ミヤマカラスアゲハ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]},{"id":"omikuji_jiketsu","label":"[おみくじ] 自決袋（設定1で出にくい）","weights":[0.4,1.1,1.1,1.15,1.15,1.2]},{"id":"omikuji_pistol","label":"[おみくじ] 無名の短銃（設定3で出にくい）","weights":[1.1,1.1,0.4,1.15,1.15,1.2]},{"id":"omikuji_tsuranuki","label":"[おみくじ] ツラヌキ筒（設定4で出にくい）","weights":[1.1,1.1,1.1,0.4,1.15,1.2]},{"id":"chara_male","label":"[ボナ中] キャラ紹介：男性・生駒/来栖/景之（奇数・3/5示唆）","weights":[1.05,0.85,1.3,0.85,1.35,0.85]},{"id":"chara_female","label":"[ボナ中] キャラ紹介：女性・無名/菖蒲/鰍＆侑那（偶数示唆）","weights":[0.85,1.3,0.85,1.3,0.85,1.3]},{"id":"voice_male_35","label":"[ボイス] サンド目・男性・景之除く（設定3・5示唆）","weights":[1,0.85,1.35,0.85,1.35,0.85]},{"id":"voice_female_even","label":"[ボイス] サンド目・女性・無名特定除く（偶数示唆）","weights":[0.85,1.3,0.85,1.3,0.85,1.3]},{"id":"voice_kageyuki_weak","label":"[ボイス] サンド目・景之「なぜ言わなかった 私をヒトだと！」（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"voice_kageyuki_mid","label":"[ボイス] サンド目・景之「私は…ヒトか、カバネか!?」（高設定示唆・中）","weights":[1,1,1.15,1.5,1.65,1.8]},{"id":"voice_kageyuki_strong","label":"[ボイス] サンド目・景之「今年は最後かな」（高設定示唆・強）","weights":[1,1,1.15,1.7,1.95,2.2]},{"id":"cycle3_hit","label":"[周期] 3周期目ボーナス当選（高設定期待度UP）","weights":[1,1.05,1.1,1.3,1.4,1.5]}]},"sao2":{"id":"sao2","name":"スマスロ ソードアート・オンラインⅡ（SAO2）","shortName":"SAO2","maker":"パオン・ディーピー（大都技研グループ）","releaseDate":"2026-06-08","notes":"偶数設定優遇かつ設定6が別格の非単調スペック（設定2＞3、設定4＞5）。AT初当り・CZ初当り・確定CZ（THE END）初当り・強チャンス目B・低確スイカ→SC当選・強チェリー→CZ当選（低確/高確）が数値判別の柱。AT終了画面（全10種）・ED/マザーズロザリオ中ミニキャラ・コパンダトロフィー全5色・獲得枚数OVER表示で絞り込む。※ビーターモードや高確移行率の正確な設定1〜6数値は未公開のため未収録。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00258933,0.00274499,0.00271665,0.00305998,0.002936,0.0037092]},{"id":"cz_first","label":"CZ（スコードロンバトル）初当り","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00419463,0.00430478,0.00429738,0.0045683,0.0044405,0.00521648]},{"id":"confirmed_cz_the_end","label":"確定CZ（THE END）初当り","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00004956,0.00005689,0.00005686,0.00007255,0.00008727,0.0001413]},{"id":"strong_chance_b","label":"強チャンス目B","category":"小役","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00094607,0.00100705,0.00106815,0.00112918,0.00119019,0.00125125]},{"id":"suika_sc","label":"低確スイカ→SC当選","category":"小役","denominatorType":"selfTrials","trialLabel":"低確スイカ成立回数","displayFormat":"percent","probs":[0.402,0.445,0.41,0.484,0.422,0.551]},{"id":"strong_cherry_cz_low","label":"低確・強チェリー→CZ当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"低確・強チェリー回数","displayFormat":"percent","probs":[0.2,0.21,0.2,0.25,0.2,0.33]},{"id":"strong_cherry_cz_high","label":"高確・強チェリー→CZ当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"高確・強チェリー回数","displayFormat":"percent","probs":[0.5,0.51,0.52,0.55,0.58,0.6]}],"confirmations":[{"id":"screen_shirt","label":"[AT終了] Yシャツ・ベッド上のシノン（設定2以上）","excludedSettings":[1]},{"id":"screen_bath","label":"[AT終了] お風呂・シャワーのシノン（設定3以上）","excludedSettings":[1,2]},{"id":"screen_swimsuit","label":"[AT終了] 水着・全員集合（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_pajamas","label":"[AT終了] パジャマ・全員集合（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"trophy_bronze","label":"[トロフィー] コパンダ・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] コパンダ・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] コパンダ・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_inazuma","label":"[トロフィー] コパンダ・イナズマ柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] コパンダ・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"ed_shino_yui","label":"[ED] ミニキャラ：詩乃 / ユイ（設定4以上）","excludedSettings":[1,2,3]},{"id":"ed_pair_6","label":"[ED] ミニキャラ：シノン＆キリト / アスナ＆ユウキ（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"medal_456","label":"[枚数] 456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"[枚数] 666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[AT終了] キリト＆シノン（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_uniform","label":"[AT終了] 制服・横たわる詩乃（奇数示唆）","weights":[1.3,0.8,1.3,0.8,1.3,0.8]},{"id":"screen_sofa","label":"[AT終了] ソファー・横たわるシノン（偶数示唆）","weights":[0.8,1.3,0.8,1.3,0.8,1.3]},{"id":"screen_komorebi","label":"[AT終了] 木漏れ日・ヘカートⅡのシノン（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"screen_festival","label":"[AT終了] 夏祭り・浴衣のシノン（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2.1]},{"id":"screen_childhood","label":"[AT終了] 幼少期・こたつの詩乃（設定5以上チャンス・5優遇）","weights":[0.7,0.7,0.8,1,2.2,1.7]},{"id":"ed_kirito","label":"[ED] ミニキャラ：キリト（奇数示唆）","weights":[1.25,0.85,1.25,0.85,1.25,0.85]},{"id":"ed_sinon_yuuki","label":"[ED] ミニキャラ：シノン / ユウキ（偶数示唆）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"ed_lisbeth","label":"[ED] ミニキャラ：リズベット（奇数示唆・強）","weights":[1.45,0.7,1.45,0.7,1.45,0.7]},{"id":"ed_silica","label":"[ED] ミニキャラ：シリカ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"ed_jushix_leafa","label":"[ED] ミニキャラ：銃士X / リーファ（高設定示唆）","weights":[1,1,1.1,1.35,1.45,1.55]},{"id":"ed_asuna","label":"[ED] ミニキャラ：アスナ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]}]},"god_eater_res":{"id":"god_eater_res","name":"スマスロ ゴッドイーター リザレクション","shortName":"ゴッドイーター","maker":"セブンリーグ（山佐ネクスト）","releaseDate":"2024-07-22","notes":"AT初当り・CZ合算に加え、通常滞在時の弱チェリー/スイカ・チャンス目からのCZ当選率、強チェリーからのAT直撃に設定差あり。AT終了画面・ストーリー後サブ液晶ボイス・ケロットトロフィー・獲得枚数表示（246/456/555/666OVER）で設定を絞り込む。※掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り（アラガミバースト）","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00284172,0.00290276,0.00302939,0.00315457,0.00330907,0.00344471]},{"id":"cz_total","label":"CZ合算","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00255102,0.0026434,0.00278474,0.00291206,0.00308356,0.00321957]},{"id":"strong_cherry_at","label":"通常・強チェリー→AT直撃","category":"初当り","denominatorType":"selfTrials","trialLabel":"通常・強チェリー回数","displayFormat":"percent","probs":[0.004,0.012,0.024,0.043,0.051,0.059]},{"id":"weak_rare_cz","label":"通常・弱チェ/スイカ→CZ当選","category":"小役","denominatorType":"selfTrials","trialLabel":"通常・弱チェ/スイカ回数","displayFormat":"percent","probs":[0.002,0.004,0.006,0.008,0.01,0.012]},{"id":"chance_cz","label":"通常・チャンス目→CZ当選","category":"小役","denominatorType":"selfTrials","trialLabel":"通常・チャンス目回数","displayFormat":"percent","probs":[0.158,0.172,0.191,0.211,0.234,0.249]}],"confirmations":[{"id":"trophy_bronze","label":"ケロットトロフィー：銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"ケロットトロフィー：銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"ケロットトロフィー：金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kerotto","label":"ケロットトロフィー：ケロット柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"ケロットトロフィー：虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"screen_yu","label":"AT終了画面：ユウ（設定2・3・4否定）","excludedSettings":[2,3,4]},{"id":"screen_cafe","label":"AT終了画面：カフェ（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"screen_rindo","label":"AT終了画面：リンドウ（設定3以上）","excludedSettings":[1,2]},{"id":"screen_shio","label":"AT終了画面：シオ（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_all","label":"AT終了画面：キャラ集合（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"screen_mini","label":"AT終了画面：ミニキャラ（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"voice_yu","label":"ボイス：ユウ（設定2・3否定）","excludedSettings":[2,3]},{"id":"voice_erina","label":"ボイス：エリナ（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"voice_rindo","label":"ボイス：リンドウ（設定2以上）","excludedSettings":[1]},{"id":"voice_shio","label":"ボイス：シオ（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"medal_246","label":"獲得枚数：246OVER（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"medal_456","label":"獲得枚数：456OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_555","label":"獲得枚数：555OVER（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"medal_666","label":"獲得枚数：666OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_kota","label":"AT終了画面：コウタ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"screen_soma","label":"AT終了画面：ソーマ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]},{"id":"screen_alisa","label":"AT終了画面：アリサ（偶数示唆・弱）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"screen_sakuya","label":"AT終了画面：サクヤ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"voice_hibari","label":"ボイス：ヒバリ（偶数示唆・弱）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"voice_sakuya","label":"ボイス：サクヤ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"voice_soma","label":"ボイス：ソーマ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"voice_ren","label":"ボイス：レン（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]}]},"seiya_junikyu":{"id":"seiya_junikyu","name":"L聖闘士星矢 黄金十二宮","shortName":"聖闘士星矢 黄金十二宮","maker":"サンスリー（SANYOグループ）","releaseDate":"2026-11-02","notes":"【2026年11月新台】公開済みのAT初当り・CZ合算確率、AT終了画面、クジラッキートロフィーで構成。CZ合算確率は設定差が小さく設定5＞6の逆転もあるため、AT初当りと確定・示唆系を重視。※小役確率・AT直撃確率・守護星座選択率の詳細数値は現時点で未公開のため推測値を入れず未収録です（判明次第追加予定）。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り（Battle of ZODIAC）","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00274574,0.0028082,0.00289352,0.0031027,0.00318776,0.00322061]},{"id":"cz_total","label":"CZ合算（WHO ARE YOU?＋影ノ襲来）","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00466418,0.00467071,0.00472367,0.00493827,0.00507099,0.00499251]}],"confirmations":[{"id":"trophy_bronze","label":"クジラッキートロフィー：銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"クジラッキートロフィー：銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"クジラッキートロフィー：金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kumanomi","label":"クジラッキートロフィー：クマノミ柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"クジラッキートロフィー：虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"screen_marin_shaina","label":"AT終了画面：マリン＆シャイナ（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_saori","label":"AT終了画面：沙織（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_3chars","label":"AT終了画面：キャラ3人（奇数示唆）","weights":[1.3,0.8,1.3,0.8,1.3,0.8]},{"id":"screen_4chars","label":"AT終了画面：キャラ4人（偶数示唆）","weights":[0.8,1.3,0.8,1.3,0.8,1.3]},{"id":"screen_running","label":"AT終了画面：走る青銅聖闘士達（高設定示唆）","weights":[1,1,1.1,1.35,1.45,1.55]},{"id":"screen_5chars","label":"AT終了画面：キャラ5人（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]}]},"godzilla_eva2":{"id":"godzilla_eva2","name":"Lパチスロ ゴジラ対エヴァンゲリオン 2","shortName":"ゴジエヴァ2","maker":"ビスティ（フィールズ）","releaseDate":"2026-11-02","notes":"【2026年11月新台】公開済みのボーナス初当り・AT初当り確率、終了画面（否定系含む）、獲得枚数OVER表示、エンディング中ボイスで構成。※スイカからのCZ当選率（設定1:約21.9%〜設定6:約31.3%）や月蝕変異発生率（設定1:約1/5333〜設定6:約1/2399）は設定2〜5の正確な詳細値が未公開のため推測値を入れず未収録です（判明次第追加予定）。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"bonus_first","label":"ボーナス初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00426985,0.00436681,0.00450857,0.00483092,0.00496278,0.00512821]},{"id":"at_first","label":"AT初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00217155,0.00223964,0.00235018,0.00256148,0.00267237,0.00281294]}],"confirmations":[{"id":"screen_mothra","label":"終了画面：モスラ（設定1・3否定）","excludedSettings":[1,3]},{"id":"screen_xray","label":"終了画面：Xレイ（設定2・4否定）","excludedSettings":[2,4]},{"id":"screen_rei_bg","label":"終了画面：レイ背景（設定2以上）","excludedSettings":[1]},{"id":"screen_godzilla_eva","label":"終了画面：ゴジラ＆初号機（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_all","label":"終了画面：全員集合（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"screen_kaworu","label":"終了画面：カヲル（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"medal_222","label":"獲得枚数：222枚OVER（設定2以上）","excludedSettings":[1]},{"id":"medal_456","label":"獲得枚数：456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"獲得枚数：666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"ed_rei","label":"EDボイス：レイ（設定2以上）","excludedSettings":[1]},{"id":"ed_kaji","label":"EDボイス：加持（設定4以上）","excludedSettings":[1,2,3]},{"id":"ed_gendo","label":"EDボイス：ゲンドウ（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"ed_kaworu","label":"EDボイス：カヲル（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_shinji","label":"終了画面：シンジ（奇数示唆）","weights":[1.25,0.85,1.25,0.85,1.25,0.85]},{"id":"screen_rei","label":"終了画面：レイ（偶数示唆）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"screen_mari","label":"終了画面：マリ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.4,1.5]},{"id":"screen_asuka","label":"終了画面：アスカ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]}]}}};
+  </script>
+  <script>
+  /**
+ * スマスロ設定判別 リアルタイム設定推測エンジン（ベイズ推定・対数尤度モデル）
+ * - 二項分布モデルの対数尤度 + Log-Sum-Exp正規化によりアンダーフローを防止
+ * - 確定/否定系アイテムで該当設定を厳密に 0% にマスクし残存設定で 100% 再正規化
+ * - 示唆系カウントは回数に応じた尤度倍率の累乗（対数空間で count * log(w)）を反映
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.SmasloEngine = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const NUM_SETTINGS = 6;
+
+  /**
+   * 事前確率プリセット（設定1〜6の配列、合計1.0）
+   */
+  const PRIOR_PRESETS = Object.freeze({
+    even: {
+      id: 'even',
+      label: '均等',
+      description: '設定1〜6をすべて均等（各16.7%）として推測',
+      weights: [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6]
+    },
+    normal: {
+      id: 'normal',
+      label: '通常日',
+      description: '通常営業を想定した低設定寄りの事前分布',
+      weights: [0.35, 0.30, 0.15, 0.10, 0.06, 0.04]
+    },
+    event: {
+      id: 'event',
+      label: '特定日',
+      description: 'イベント・特定日を想定した高設定寄りの事前分布',
+      weights: [0.10, 0.12, 0.14, 0.22, 0.22, 0.20]
+    }
+  });
+
+  /**
+   * 確率値を表示用フォーマットへ整形
+   * @param {number} prob 0〜1の確率
+   * @param {'fraction'|'percent'} format
+   * @returns {string}
+   */
+  function formatProbability(prob, format) {
+    if (!Number.isFinite(prob) || prob <= 0) {
+      return format === 'percent' ? '0.0%' : '-';
+    }
+    if (format === 'percent') {
+      return (prob * 100).toFixed(1) + '%';
+    }
+    return '1/' + (1 / prob).toFixed(1);
+  }
+
+  /**
+   * 実戦値（hits / trials）を表示用文字列へ整形
+   * @param {number} hits
+   * @param {number} trials
+   * @param {'fraction'|'percent'} format
+   * @returns {string}
+   */
+  function formatObservedRate(hits, trials, format) {
+    if (!Number.isFinite(trials) || trials <= 0) {
+      return '-';
+    }
+    if (!Number.isFinite(hits) || hits <= 0) {
+      return format === 'percent' ? '0.0%' : '0/' + trials;
+    }
+    if (hits > trials) {
+      return format === 'percent'
+        ? ((hits / trials) * 100).toFixed(1) + '%'
+        : hits + '/' + trials;
+    }
+    const rate = hits / trials;
+    if (format === 'percent') {
+      return (rate * 100).toFixed(1) + '%';
+    }
+    return '1/' + (trials / hits).toFixed(1);
+  }
+
+  /**
+   * ベイズ設定推測を実行する
+   * @param {Object} machine 機種JSONオブジェクト
+   * @param {Object} state ユーザー入力状態
+   *   - baseTrials: { [trialId]: number }
+   *   - counters: { [counterId]: number }
+   *   - counterTrials: { [counterId]: number } (denominatorType === 'selfTrials' 用)
+   *   - confirmations: { [confId]: boolean }
+   *   - hints: { [hintId]: number }
+   * @param {string} priorMode 'even' | 'normal' | 'event'
+   * @returns {Object} 推測結果オブジェクト
+   */
+  function calculatePosterior(machine, state, priorMode) {
+    const preset = PRIOR_PRESETS[priorMode] || PRIOR_PRESETS.even;
+    const prior = preset.weights;
+
+    const safeState = state || {};
+    const baseTrials = safeState.baseTrials || {};
+    const counters = safeState.counters || {};
+    const counterTrials = safeState.counterTrials || {};
+    const confirmations = safeState.confirmations || {};
+    const hints = safeState.hints || {};
+
+    // 1. 確定・否定系による設定除外マスクを作成
+    const excluded = [false, false, false, false, false, false];
+    let activeConfirmationsCount = 0;
+
+    if (machine && Array.isArray(machine.confirmations)) {
+      for (let i = 0; i < machine.confirmations.length; i++) {
+        const conf = machine.confirmations[i];
+        if (confirmations[conf.id]) {
+          activeConfirmationsCount += 1;
+          if (Array.isArray(conf.excludedSettings)) {
+            for (let j = 0; j < conf.excludedSettings.length; j++) {
+              const s = conf.excludedSettings[j];
+              if (s >= 1 && s <= NUM_SETTINGS) {
+                excluded[s - 1] = true;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const survivingIndices = [];
+    for (let i = 0; i < NUM_SETTINGS; i++) {
+      if (!excluded[i]) {
+        survivingIndices.push(i);
+      }
+    }
+
+    const warnings = [];
+
+    // 確定・否定系の組み合わせ矛盾（全設定が除外された場合）
+    if (survivingIndices.length === 0) {
+      warnings.push({
+        type: 'confirmation_conflict',
+        message: '確定・否定系の組み合わせに矛盾があり、成立する設定がありません。チェック内容を確認してください。'
+      });
+      return {
+        probabilities: [0, 0, 0, 0, 0, 0],
+        excluded: excluded,
+        topSettings: [],
+        topSetting: null,
+        evenOdd: { odd: 0, even: 0 },
+        highSettingProb: 0,
+        setting56Prob: 0,
+        warnings: warnings,
+        conflict: true,
+        hasObservedData: true,
+        priorMode: preset.id
+      };
+    }
+
+    // 2. 事前分布の対数で初期化
+    const logLikelihoods = new Array(NUM_SETTINGS).fill(-Infinity);
+    for (let idx = 0; idx < survivingIndices.length; idx++) {
+      const i = survivingIndices[idx];
+      logLikelihoods[i] = prior[i] > 0 ? Math.log(prior[i]) : -Infinity;
+    }
+
+    let hasObservedData = activeConfirmationsCount > 0;
+
+    // 3. カウンター項目（二項分布モデルの対数尤度）
+    // ln P(k | n, p) = ln(nCk) + k*ln(p) + (n-k)*ln(1-p)
+    // ※ ln(nCk) は全設定共通の定数のため正規化時に相殺される（省略して数値安定性を確保）
+    if (machine && Array.isArray(machine.counters)) {
+      for (let cIdx = 0; cIdx < machine.counters.length; cIdx++) {
+        const counter = machine.counters[cIdx];
+        const k = Math.max(0, Math.floor(Number(counters[counter.id]) || 0));
+        const n = counter.denominatorType === 'selfTrials'
+          ? Math.max(0, Math.floor(Number(counterTrials[counter.id]) || 0))
+          : Math.max(0, Math.floor(Number(baseTrials[counter.denominatorType]) || 0));
+
+        if (n === 0) {
+          if (k > 0) {
+            warnings.push({
+              type: 'missing_denominator',
+              counterId: counter.id,
+              message: `「${counter.label}」は分母（回転数/試行数）が0のため推測計算に未反映です。`
+            });
+          }
+          continue;
+        }
+
+        if (k > n) {
+          warnings.push({
+            type: 'exceeds_denominator',
+            counterId: counter.id,
+            message: `「${counter.label}」の回数(${k})が分母(${n})を超えているため計算から除外しました。`
+          });
+          continue;
+        }
+
+        hasObservedData = true;
+        const failures = n - k;
+
+        for (let idx = 0; idx < survivingIndices.length; idx++) {
+          const i = survivingIndices[idx];
+          const p = Number(counter.probs[i]);
+          if (!Number.isFinite(p) || p < 0 || p > 1) {
+            continue;
+          }
+          if (k > 0) {
+            if (p <= 0) {
+              logLikelihoods[i] = -Infinity;
+              continue;
+            }
+            logLikelihoods[i] += k * Math.log(p);
+          }
+          if (failures > 0) {
+            if (p >= 1) {
+              logLikelihoods[i] = -Infinity;
+              continue;
+            }
+            logLikelihoods[i] += failures * Math.log(1 - p);
+          }
+        }
+      }
+    }
+
+    // 4. 示唆系カウント項目（weights[i]^count -> 対数空間で count * ln(weights[i])）
+    if (machine && Array.isArray(machine.hints)) {
+      for (let hIdx = 0; hIdx < machine.hints.length; hIdx++) {
+        const hint = machine.hints[hIdx];
+        const count = Math.max(0, Math.floor(Number(hints[hint.id]) || 0));
+        if (count === 0) {
+          continue;
+        }
+        hasObservedData = true;
+        for (let idx = 0; idx < survivingIndices.length; idx++) {
+          const i = survivingIndices[idx];
+          const w = Number(hint.weights[i]);
+          if (!Number.isFinite(w) || w <= 0) {
+            logLikelihoods[i] = -Infinity;
+          } else {
+            logLikelihoods[i] += count * Math.log(w);
+          }
+        }
+      }
+    }
+
+    // 5. Log-Sum-Exp によるアンダーフロー防止付き正規化
+    let maxLogL = -Infinity;
+    for (let idx = 0; idx < survivingIndices.length; idx++) {
+      const i = survivingIndices[idx];
+      if (logLikelihoods[i] > maxLogL) {
+        maxLogL = logLikelihoods[i];
+      }
+    }
+
+    const probabilities = [0, 0, 0, 0, 0, 0];
+
+    if (!Number.isFinite(maxLogL)) {
+      // すべての残存設定の尤度が0になった極端なケースでは残存設定の事前分布でフォールバック
+      let priorSum = 0;
+      for (let idx = 0; idx < survivingIndices.length; idx++) {
+        priorSum += prior[survivingIndices[idx]];
+      }
+      for (let idx = 0; idx < survivingIndices.length; idx++) {
+        const i = survivingIndices[idx];
+        probabilities[i] = priorSum > 0
+          ? (prior[i] / priorSum) * 100
+          : 100 / survivingIndices.length;
+      }
+    } else {
+      const expVals = [0, 0, 0, 0, 0, 0];
+      let expSum = 0;
+      for (let idx = 0; idx < survivingIndices.length; idx++) {
+        const i = survivingIndices[idx];
+        if (Number.isFinite(logLikelihoods[i])) {
+          const val = Math.exp(logLikelihoods[i] - maxLogL);
+          expVals[i] = val;
+          expSum += val;
+        }
+      }
+
+      for (let i = 0; i < NUM_SETTINGS; i++) {
+        if (excluded[i]) {
+          probabilities[i] = 0; // 確定・否定除外は厳密に 0
+        } else {
+          probabilities[i] = expSum > 0 ? (expVals[i] / expSum) * 100 : 0;
+        }
+      }
+    }
+
+    // 6. 最高期待度設定とサマリー指標の算出
+    let maxProb = -1;
+    for (let i = 0; i < NUM_SETTINGS; i++) {
+      if (!excluded[i] && probabilities[i] > maxProb) {
+        maxProb = probabilities[i];
+      }
+    }
+
+    const topSettings = [];
+    for (let i = 0; i < NUM_SETTINGS; i++) {
+      if (!excluded[i] && Math.abs(probabilities[i] - maxProb) < 1e-6) {
+        topSettings.push(i + 1);
+      }
+    }
+
+    const oddProb = probabilities[0] + probabilities[2] + probabilities[4];
+    const evenProb = probabilities[1] + probabilities[3] + probabilities[5];
+    const highSettingProb = probabilities[3] + probabilities[4] + probabilities[5];
+    const setting56Prob = probabilities[4] + probabilities[5];
+
+    return {
+      probabilities: probabilities,
+      excluded: excluded,
+      topSettings: topSettings,
+      topSetting: topSettings.length > 0 ? topSettings[0] : null,
+      evenOdd: { odd: oddProb, even: evenProb },
+      highSettingProb: highSettingProb,
+      setting56Prob: setting56Prob,
+      warnings: warnings,
+      conflict: false,
+      hasObservedData: hasObservedData,
+      priorMode: preset.id
+    };
+  }
+
+  return {
+    NUM_SETTINGS: NUM_SETTINGS,
+    PRIOR_PRESETS: PRIOR_PRESETS,
+    calculatePosterior: calculatePosterior,
+    formatProbability: formatProbability,
+    formatObservedRate: formatObservedRate
+  };
+}));
+
+  </script>
+  <script>
+  /**
+ * スマスロ設定判別Webアプリ メインUIコントローラ
+ * - 外部JSON（data/machines.json + data/machines/*.json）による機種切替
+ * - 機種別の入力状態を localStorage へ自動永続化
+ * - SmasloEngine によるリアルタイム推測・横棒グラフ更新・結果テキストコピー
+ */
+// ===== テスト公開用 簡易アクセスロック設定 =====
+// 一般公開時は REQUIRE_PASSCODE を false に変更するだけでロックを解除できます
+const REQUIRE_PASSCODE = false;
+const ACCESS_PASSCODE = '2026';
+const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
+
+(function () {
+  'use strict';
+
+  const STORAGE_PREFS_KEY = 'smaslo_judge_v1_prefs';
+  const STORAGE_STATE_PREFIX = 'smaslo_judge_v1_state_';
+  const QUICK_DELTAS = [-10, 10, 50, 100];
+
+  const Engine = window.SmasloEngine;
+
+  // アプリ状態
+  const appState = {
+    indexList: [],
+    machineCache: {},
+    currentMachine: null,
+    currentState: null,
+    priorMode: 'even',
+    activeCategory: 'すべて',
+    lastResult: null,
+    toastTimer: null
+  };
+
+  // DOM参照
+  const els = {
+    machineSelect: document.getElementById('machine-select'),
+    priorBtns: Array.from(document.querySelectorAll('.prior-btn')),
+    resetBtn: document.getElementById('reset-btn'),
+    dashboard: document.getElementById('dashboard'),
+    dashboardBars: document.getElementById('dashboard-bars'),
+    topSettingBadge: document.getElementById('top-setting-badge'),
+    highSettingBadge: document.getElementById('high-setting-badge'),
+    evenOddBadge: document.getElementById('even-odd-badge'),
+    copyResultBtn: document.getElementById('copy-result-btn'),
+    toggleDashboardBtn: document.getElementById('toggle-dashboard-btn'),
+    warningBanner: document.getElementById('warning-banner'),
+    statusMessage: document.getElementById('status-message'),
+    baseTrialsContainer: document.getElementById('base-trials-container'),
+    categoryTabs: document.getElementById('category-tabs'),
+    countersContainer: document.getElementById('counters-container'),
+    confirmationsContainer: document.getElementById('confirmations-container'),
+    hintsContainer: document.getElementById('hints-container'),
+    machineMeta: document.getElementById('machine-meta'),
+    machineNotes: document.getElementById('machine-notes'),
+    resetModal: document.getElementById('reset-modal'),
+    resetCancelBtn: document.getElementById('reset-cancel-btn'),
+    resetConfirmBtn: document.getElementById('reset-confirm-btn'),
+    toast: document.getElementById('toast'),
+    passcodeOverlay: document.getElementById('passcode-overlay'),
+    passcodeForm: document.getElementById('passcode-form'),
+    passcodeInput: document.getElementById('passcode-input'),
+    passcodeError: document.getElementById('passcode-error')
+  };
+
+  /* ===== 簡易パスコードロックゲート ===== */
+  function isPasscodeUnlocked() {
+    if (!REQUIRE_PASSCODE) return true;
+    try {
+      return localStorage.getItem(STORAGE_UNLOCK_KEY) === 'ok:' + ACCESS_PASSCODE;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function unlockPasscodeGate(persist) {
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_UNLOCK_KEY, 'ok:' + ACCESS_PASSCODE);
+      } catch (_) {
+        // ストレージ不可環境でも当セッションは解除
+      }
+    }
+    document.body.classList.remove('is-locked');
+    if (els.passcodeOverlay) {
+      els.passcodeOverlay.classList.add('hidden');
+    }
+  }
+
+  function setupPasscodeGate() {
+    if (isPasscodeUnlocked()) {
+      unlockPasscodeGate(false);
+      return;
+    }
+
+    document.body.classList.add('is-locked');
+    if (els.passcodeOverlay) {
+      els.passcodeOverlay.classList.remove('hidden');
+    }
+
+    function attemptUnlock() {
+      const value = (els.passcodeInput.value || '').trim();
+      if (value === ACCESS_PASSCODE) {
+        els.passcodeInput.classList.remove('is-error');
+        els.passcodeError.classList.add('hidden');
+        els.passcodeError.textContent = '';
+        unlockPasscodeGate(true);
+        showToast('ロックを解除しました');
+        return true;
+      }
+      els.passcodeInput.classList.add('is-error');
+      els.passcodeError.textContent = 'パスコードが正しくありません（4桁の数字を入力してください）';
+      els.passcodeError.classList.remove('hidden');
+      els.passcodeInput.value = '';
+      els.passcodeInput.focus();
+      return false;
+    }
+
+    if (els.passcodeForm) {
+      els.passcodeForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        attemptUnlock();
+      });
+    }
+
+    if (els.passcodeInput) {
+      els.passcodeInput.addEventListener('input', function () {
+        // 数字以外を除去
+        const digits = els.passcodeInput.value.replace(/[^0-9]/g, '').slice(0, 4);
+        if (els.passcodeInput.value !== digits) {
+          els.passcodeInput.value = digits;
+        }
+        if (digits.length > 0) {
+          els.passcodeInput.classList.remove('is-error');
+          els.passcodeError.classList.add('hidden');
+        }
+        if (digits.length === 4) {
+          attemptUnlock();
+        }
+      });
+      setTimeout(function () {
+        els.passcodeInput.focus();
+      }, 50);
+    }
+  }
+
+  /* ===== ストレージユーティリティ ===== */
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_PREFS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function savePrefs() {
+    try {
+      const payload = {
+        lastMachineId: appState.currentMachine ? appState.currentMachine.id : null,
+        priorMode: appState.priorMode
+      };
+      localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(payload));
+    } catch (_) {
+      // プライベートブラウズ等で保存不可でも動作継続
+    }
+  }
+
+  function createEmptyMachineState(machine) {
+    const state = {
+      baseTrials: {},
+      counters: {},
+      counterTrials: {},
+      confirmations: {},
+      hints: {}
+    };
+    (machine.baseTrials || []).forEach(function (t) {
+      state.baseTrials[t.id] = 0;
+    });
+    (machine.counters || []).forEach(function (c) {
+      state.counters[c.id] = 0;
+      if (c.denominatorType === 'selfTrials') {
+        state.counterTrials[c.id] = 0;
+      }
+    });
+    (machine.confirmations || []).forEach(function (cf) {
+      state.confirmations[cf.id] = false;
+    });
+    (machine.hints || []).forEach(function (h) {
+      state.hints[h.id] = 0;
+    });
+    return state;
+  }
+
+  function loadMachineState(machine) {
+    const fresh = createEmptyMachineState(machine);
+    try {
+      const raw = localStorage.getItem(STORAGE_STATE_PREFIX + machine.id);
+      if (!raw) return fresh;
+      const saved = JSON.parse(raw);
+      Object.keys(fresh.baseTrials).forEach(function (k) {
+        if (saved.baseTrials && Number.isFinite(Number(saved.baseTrials[k]))) {
+          fresh.baseTrials[k] = Math.max(0, Math.floor(Number(saved.baseTrials[k])));
+        }
+      });
+      Object.keys(fresh.counters).forEach(function (k) {
+        if (saved.counters && Number.isFinite(Number(saved.counters[k]))) {
+          fresh.counters[k] = Math.max(0, Math.floor(Number(saved.counters[k])));
+        }
+      });
+      Object.keys(fresh.counterTrials).forEach(function (k) {
+        if (saved.counterTrials && Number.isFinite(Number(saved.counterTrials[k]))) {
+          fresh.counterTrials[k] = Math.max(0, Math.floor(Number(saved.counterTrials[k])));
+        }
+      });
+      Object.keys(fresh.confirmations).forEach(function (k) {
+        if (saved.confirmations && typeof saved.confirmations[k] === 'boolean') {
+          fresh.confirmations[k] = saved.confirmations[k];
+        }
+      });
+      Object.keys(fresh.hints).forEach(function (k) {
+        if (saved.hints && Number.isFinite(Number(saved.hints[k]))) {
+          fresh.hints[k] = Math.max(0, Math.floor(Number(saved.hints[k])));
+        }
+      });
+      return fresh;
+    } catch (_) {
+      return fresh;
+    }
+  }
+
+  function saveMachineState() {
+    if (!appState.currentMachine || !appState.currentState) return;
+    try {
+      localStorage.setItem(
+        STORAGE_STATE_PREFIX + appState.currentMachine.id,
+        JSON.stringify(appState.currentState)
+      );
+    } catch (_) {
+      // ignore storage quota errors
+    }
+  }
+
+  /* ===== トースト ===== */
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.remove('hidden');
+    if (appState.toastTimer) {
+      clearTimeout(appState.toastTimer);
+    }
+    appState.toastTimer = setTimeout(function () {
+      els.toast.classList.add('hidden');
+    }, 2200);
+  }
+
+  /* ===== JSON読み込み（オンラインfetch / オフライン埋め込み両対応） ===== */
+  async function fetchJson(url) {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) {
+      throw new Error('HTTP ' + res.status + ' (' + url + ')');
+    }
+    return res.json();
+  }
+
+  function getEmbeddedData() {
+    return window.SMASLO_EMBEDDED_DATA || null;
+  }
+
+  async function loadMachine(machineId) {
+    const entry = appState.indexList.find(function (m) {
+      return m.id === machineId;
+    });
+    if (!entry) return;
+
+    els.statusMessage.classList.add('hidden');
+    try {
+      let machineData = appState.machineCache[machineId];
+      if (!machineData) {
+        const embedded = getEmbeddedData();
+        if (embedded && embedded.machines && embedded.machines[machineId]) {
+          machineData = embedded.machines[machineId];
+        } else {
+          machineData = await fetchJson(entry.file);
+        }
+        appState.machineCache[machineId] = machineData;
+      }
+      appState.currentMachine = machineData;
+      appState.currentState = loadMachineState(machineData);
+      appState.activeCategory = 'すべて';
+      els.machineSelect.value = machineId;
+      savePrefs();
+      renderAll();
+    } catch (err) {
+      els.statusMessage.textContent =
+        '機種データの読み込みに失敗しました: ' + err.message +
+        '（ローカルHTTPサーバー経由、またはオフライン単一HTML版で開いてください）';
+      els.statusMessage.classList.remove('hidden');
+    }
+  }
+
+  /* ===== ダッシュボード描画 ===== */
+  function initDashboardBars() {
+    els.dashboardBars.innerHTML = '';
+    for (let s = 1; s <= 6; s++) {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.dataset.setting = String(s);
+      row.innerHTML =
+        '<span class="bar-label">設定' + s + '</span>' +
+        '<div class="bar-track"><div class="bar-fill s' + s + '"></div></div>' +
+        '<span class="bar-value">0.0%</span>';
+      els.dashboardBars.appendChild(row);
+    }
+  }
+
+  function updateInferenceAndDashboard() {
+    if (!appState.currentMachine || !appState.currentState) return;
+
+    const result = Engine.calculatePosterior(
+      appState.currentMachine,
+      appState.currentState,
+      appState.priorMode
+    );
+    appState.lastResult = result;
+
+    // 棒グラフ更新
+    const rows = els.dashboardBars.querySelectorAll('.bar-row');
+    rows.forEach(function (row, idx) {
+      const prob = result.probabilities[idx];
+      const isExcluded = result.excluded[idx];
+      const isTop = !result.conflict && !isExcluded && result.topSettings.indexOf(idx + 1) !== -1;
+
+      row.classList.toggle('is-top', isTop);
+      row.classList.toggle('is-excluded', isExcluded);
+
+      const fill = row.querySelector('.bar-fill');
+      const val = row.querySelector('.bar-value');
+      fill.style.width = Math.max(0, Math.min(100, prob)).toFixed(2) + '%';
+      val.textContent = isExcluded ? '0.0%' : prob.toFixed(1) + '%';
+    });
+
+    // サマリーバッジ更新
+    els.topSettingBadge.classList.remove('summary-pill-conflict');
+    if (result.conflict) {
+      els.topSettingBadge.textContent = '確定条件矛盾';
+      els.topSettingBadge.classList.add('summary-pill-conflict');
+      els.highSettingBadge.textContent = '設定4+: 0.0%';
+      els.evenOddBadge.textContent = '偶: 0.0%';
+    } else {
+      const topLabel = result.topSettings.length === 1
+        ? '最有力: 設定' + result.topSettings[0] + ' (' + result.probabilities[result.topSettings[0] - 1].toFixed(1) + '%)'
+        : result.topSettings.length === 6
+          ? '設定1〜6 均等'
+          : '最有力: 設定' + result.topSettings.join('/');
+      els.topSettingBadge.textContent = topLabel;
+      els.highSettingBadge.textContent = '設定4+: ' + result.highSettingProb.toFixed(1) + '%';
+      els.evenOddBadge.textContent = '偶: ' + result.evenOdd.even.toFixed(1) + '%';
+    }
+
+    // 警告表示
+    if (result.warnings.length > 0) {
+      els.warningBanner.textContent = result.warnings.map(function (w) {
+        return '⚠ ' + w.message;
+      }).join(' / ');
+      els.warningBanner.classList.remove('hidden');
+    } else {
+      els.warningBanner.textContent = '';
+      els.warningBanner.classList.add('hidden');
+    }
+
+    // カウンター側の実戦確率・警告状態も同期
+    refreshCounterStatsInPlace(result);
+  }
+
+  /* ===== 回転数セクション描画 ===== */
+  function renderBaseTrials() {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    els.baseTrialsContainer.innerHTML = '';
+
+    (machine.baseTrials || []).forEach(function (trial) {
+      const card = document.createElement('div');
+      card.className = 'trial-card';
+
+      const top = document.createElement('div');
+      top.className = 'trial-top';
+
+      const label = document.createElement('label');
+      label.className = 'trial-label';
+      label.setAttribute('for', 'trial-input-' + trial.id);
+      label.textContent = trial.label;
+
+      const inputWrap = document.createElement('div');
+      inputWrap.className = 'trial-input-wrap';
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.id = 'trial-input-' + trial.id;
+      input.className = 'trial-input';
+      input.min = '0';
+      input.step = '1';
+      input.inputMode = 'numeric';
+      input.value = String(state.baseTrials[trial.id] || 0);
+      input.addEventListener('input', function () {
+        const parsed = Math.max(0, Math.floor(Number(input.value) || 0));
+        state.baseTrials[trial.id] = parsed;
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+      input.addEventListener('blur', function () {
+        input.value = String(state.baseTrials[trial.id] || 0);
+      });
+
+      const unit = document.createElement('span');
+      unit.className = 'trial-unit';
+      unit.textContent = 'G';
+
+      inputWrap.appendChild(input);
+      inputWrap.appendChild(unit);
+      top.appendChild(label);
+      top.appendChild(inputWrap);
+
+      const quickWrap = document.createElement('div');
+      quickWrap.className = 'quick-btns';
+
+      QUICK_DELTAS.forEach(function (delta) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-quick' + (delta < 0 ? ' btn-quick-minus' : '');
+        btn.textContent = (delta > 0 ? '+' : '') + delta + 'G';
+        btn.addEventListener('click', function () {
+          const next = Math.max(0, (state.baseTrials[trial.id] || 0) + delta);
+          state.baseTrials[trial.id] = next;
+          input.value = String(next);
+          saveMachineState();
+          updateInferenceAndDashboard();
+        });
+        quickWrap.appendChild(btn);
+      });
+
+      card.appendChild(top);
+      card.appendChild(quickWrap);
+      els.baseTrialsContainer.appendChild(card);
+    });
+  }
+
+  /* ===== カテゴリタブ & カウンター描画 ===== */
+  function renderCategoryTabs() {
+    const machine = appState.currentMachine;
+    const categories = ['すべて'];
+    (machine.counters || []).forEach(function (c) {
+      if (c.category && categories.indexOf(c.category) === -1) {
+        categories.push(c.category);
+      }
+    });
+
+    els.categoryTabs.innerHTML = '';
+    categories.forEach(function (cat) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-tab' + (appState.activeCategory === cat ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', appState.activeCategory === cat ? 'true' : 'false');
+      btn.textContent = cat;
+      btn.addEventListener('click', function () {
+        appState.activeCategory = cat;
+        renderCategoryTabs();
+        renderCounters();
+        if (appState.lastResult) {
+          refreshCounterStatsInPlace(appState.lastResult);
+        }
+      });
+      els.categoryTabs.appendChild(btn);
+    });
+  }
+
+  function getDenominatorValue(counter) {
+    const state = appState.currentState;
+    if (counter.denominatorType === 'selfTrials') {
+      return state.counterTrials[counter.id] || 0;
+    }
+    return state.baseTrials[counter.denominatorType] || 0;
+  }
+
+  function getDenominatorShortLabel(counter) {
+    if (counter.denominatorType === 'selfTrials') {
+      return counter.trialLabel || '試行数';
+    }
+    const found = (appState.currentMachine.baseTrials || []).find(function (t) {
+      return t.id === counter.denominatorType;
+    });
+    return found ? found.shortLabel : counter.denominatorType;
+  }
+
+  function renderCounters() {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    els.countersContainer.innerHTML = '';
+
+    const filtered = (machine.counters || []).filter(function (c) {
+      return appState.activeCategory === 'すべて' || c.category === appState.activeCategory;
+    });
+
+    filtered.forEach(function (counter) {
+      const fmt = counter.displayFormat || 'fraction';
+      const card = document.createElement('div');
+      card.className = 'counter-card';
+      card.dataset.counterId = counter.id;
+
+      const s1Text = Engine.formatProbability(counter.probs[0], fmt);
+      const s6Text = Engine.formatProbability(counter.probs[5], fmt);
+      const denomLabel = getDenominatorShortLabel(counter);
+
+      const mainRow = document.createElement('div');
+      mainRow.className = 'counter-main-row';
+
+      const info = document.createElement('div');
+      info.className = 'counter-info';
+      info.innerHTML =
+        '<div class="counter-title-row">' +
+          '<span class="counter-cat">' + escapeHtml(counter.category || 'その他') + '</span>' +
+          '<span class="counter-label">' + escapeHtml(counter.label) + '</span>' +
+        '</div>' +
+        '<div class="counter-stats">' +
+          '<span class="counter-count"><span class="js-hit-count">' + (state.counters[counter.id] || 0) + '</span><small>回</small></span>' +
+          '<span class="counter-rate js-hit-rate">-</span>' +
+        '</div>' +
+        '<div class="counter-theory">設定1 ' + s1Text + ' 〜 設定6 ' + s6Text + '（分母:' + escapeHtml(denomLabel) + '）</div>';
+
+      const controls = document.createElement('div');
+      controls.className = 'counter-controls';
+
+      const minusBtn = document.createElement('button');
+      minusBtn.type = 'button';
+      minusBtn.className = 'btn-step btn-minus';
+      minusBtn.textContent = '-1';
+      minusBtn.setAttribute('aria-label', counter.label + 'を1減らす');
+      minusBtn.addEventListener('click', function () {
+        state.counters[counter.id] = Math.max(0, (state.counters[counter.id] || 0) - 1);
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      const plusBtn = document.createElement('button');
+      plusBtn.type = 'button';
+      plusBtn.className = 'btn-step btn-plus';
+      plusBtn.textContent = '+1';
+      plusBtn.setAttribute('aria-label', counter.label + 'を1増やす');
+      plusBtn.addEventListener('click', function () {
+        state.counters[counter.id] = (state.counters[counter.id] || 0) + 1;
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      controls.appendChild(minusBtn);
+      controls.appendChild(plusBtn);
+      mainRow.appendChild(info);
+      mainRow.appendChild(controls);
+      card.appendChild(mainRow);
+
+      // 独自試行数入力（selfTrials用）
+      if (counter.denominatorType === 'selfTrials') {
+        const trialRow = document.createElement('div');
+        trialRow.className = 'self-trial-row';
+
+        const trialLeft = document.createElement('div');
+        trialLeft.innerHTML =
+          '<span class="self-trial-label">' + escapeHtml(counter.trialLabel || '試行回数') + '</span>' +
+          '<span class="self-trial-val js-self-trial-val">' + (state.counterTrials[counter.id] || 0) + '</span>';
+
+        const trialBtns = document.createElement('div');
+        trialBtns.className = 'self-trial-btns';
+
+        const tMinus = document.createElement('button');
+        tMinus.type = 'button';
+        tMinus.className = 'btn-step-sm btn-minus';
+        tMinus.textContent = '-1';
+        tMinus.setAttribute('aria-label', (counter.trialLabel || '試行回数') + 'を1減らす');
+        tMinus.addEventListener('click', function () {
+          state.counterTrials[counter.id] = Math.max(0, (state.counterTrials[counter.id] || 0) - 1);
+          saveMachineState();
+          updateInferenceAndDashboard();
+        });
+
+        const tPlus = document.createElement('button');
+        tPlus.type = 'button';
+        tPlus.className = 'btn-step-sm btn-plus-sub';
+        tPlus.textContent = '+1';
+        tPlus.setAttribute('aria-label', (counter.trialLabel || '試行回数') + 'を1増やす');
+        tPlus.addEventListener('click', function () {
+          state.counterTrials[counter.id] = (state.counterTrials[counter.id] || 0) + 1;
+          saveMachineState();
+          updateInferenceAndDashboard();
+        });
+
+        trialBtns.appendChild(tMinus);
+        trialBtns.appendChild(tPlus);
+        trialRow.appendChild(trialLeft);
+        trialRow.appendChild(trialBtns);
+        card.appendChild(trialRow);
+      }
+
+      // 全設定1〜6の理論値詳細（折りたたみ）
+      const details = document.createElement('details');
+      details.className = 'theory-details';
+      let tableHtml = '<summary class="theory-summary">設定1〜6の理論値を表示</summary><div class="theory-table">';
+      for (let i = 0; i < 6; i++) {
+        tableHtml +=
+          '<div class="theory-cell">' +
+            '<span>設定' + (i + 1) + '</span>' +
+            '<span>' + Engine.formatProbability(counter.probs[i], fmt) + '</span>' +
+          '</div>';
+      }
+      tableHtml += '</div>';
+      details.innerHTML = tableHtml;
+      card.appendChild(details);
+
+      // 矛盾・分母0警告テキスト領域
+      const warnEl = document.createElement('div');
+      warnEl.className = 'counter-warn-text js-counter-warn hidden';
+      card.appendChild(warnEl);
+
+      els.countersContainer.appendChild(card);
+    });
+  }
+
+  function refreshCounterStatsInPlace(result) {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    if (!machine || !state) return;
+
+    const warnMap = {};
+    (result.warnings || []).forEach(function (w) {
+      if (w.counterId) {
+        warnMap[w.counterId] = w.message;
+      }
+    });
+
+    const cards = els.countersContainer.querySelectorAll('.counter-card');
+    cards.forEach(function (card) {
+      const id = card.dataset.counterId;
+      const counter = (machine.counters || []).find(function (c) {
+        return c.id === id;
+      });
+      if (!counter) return;
+
+      const hits = state.counters[id] || 0;
+      const trials = getDenominatorValue(counter);
+      const fmt = counter.displayFormat || 'fraction';
+
+      const countEl = card.querySelector('.js-hit-count');
+      const rateEl = card.querySelector('.js-hit-rate');
+      const selfTrialEl = card.querySelector('.js-self-trial-val');
+      const warnEl = card.querySelector('.js-counter-warn');
+
+      if (countEl) countEl.textContent = String(hits);
+      if (rateEl) rateEl.textContent = Engine.formatObservedRate(hits, trials, fmt);
+      if (selfTrialEl) selfTrialEl.textContent = String(trials);
+
+      if (warnMap[id]) {
+        card.classList.add('has-warning');
+        warnEl.textContent = '⚠ ' + warnMap[id];
+        warnEl.classList.remove('hidden');
+      } else {
+        card.classList.remove('has-warning');
+        warnEl.textContent = '';
+        warnEl.classList.add('hidden');
+      }
+    });
+  }
+
+  function formatPrefixedLabelHtml(label) {
+    const match = String(label).match(/^(\[[^\]]+\])\s*(.*)$/);
+    if (!match) {
+      return escapeHtml(label);
+    }
+    return '<span class="prefix-tag">' + escapeHtml(match[1]) + '</span> ' + escapeHtml(match[2]);
+  }
+
+  /* ===== 確定・否定系チップ描画 ===== */
+  function renderConfirmations() {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    els.confirmationsContainer.innerHTML = '';
+
+    (machine.confirmations || []).forEach(function (conf) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isActive = Boolean(state.confirmations[conf.id]);
+      btn.className = 'conf-chip' + (isActive ? ' active' : '');
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      btn.dataset.confId = conf.id;
+      btn.innerHTML = '<span class="conf-chip-text">' + formatPrefixedLabelHtml(conf.label) + '</span>';
+
+      btn.addEventListener('click', function () {
+        const next = !state.confirmations[conf.id];
+        state.confirmations[conf.id] = next;
+        btn.classList.toggle('active', next);
+        btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      els.confirmationsContainer.appendChild(btn);
+    });
+  }
+
+  /* ===== 示唆系カウンター描画 ===== */
+  function renderHints() {
+    const machine = appState.currentMachine;
+    const state = appState.currentState;
+    els.hintsContainer.innerHTML = '';
+
+    (machine.hints || []).forEach(function (hint) {
+      const row = document.createElement('div');
+      row.className = 'hint-row';
+
+      const info = document.createElement('div');
+      info.className = 'hint-info';
+      const label = document.createElement('div');
+      label.className = 'hint-label';
+      label.innerHTML = formatPrefixedLabelHtml(hint.label);
+      info.appendChild(label);
+
+      const controls = document.createElement('div');
+      controls.className = 'hint-count-wrap';
+
+      const countSpan = document.createElement('span');
+      const currentVal = state.hints[hint.id] || 0;
+      countSpan.className = 'hint-count' + (currentVal === 0 ? ' is-zero' : '');
+      countSpan.textContent = String(currentVal);
+
+      const minusBtn = document.createElement('button');
+      minusBtn.type = 'button';
+      minusBtn.className = 'btn-hint btn-hint-minus';
+      minusBtn.textContent = '-1';
+      minusBtn.setAttribute('aria-label', hint.label + 'を1減らす');
+      minusBtn.addEventListener('click', function () {
+        const next = Math.max(0, (state.hints[hint.id] || 0) - 1);
+        state.hints[hint.id] = next;
+        countSpan.textContent = String(next);
+        countSpan.classList.toggle('is-zero', next === 0);
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      const plusBtn = document.createElement('button');
+      plusBtn.type = 'button';
+      plusBtn.className = 'btn-hint btn-hint-plus';
+      plusBtn.textContent = '+1';
+      plusBtn.setAttribute('aria-label', hint.label + 'を1増やす');
+      plusBtn.addEventListener('click', function () {
+        const next = (state.hints[hint.id] || 0) + 1;
+        state.hints[hint.id] = next;
+        countSpan.textContent = String(next);
+        countSpan.classList.toggle('is-zero', next === 0);
+        saveMachineState();
+        updateInferenceAndDashboard();
+      });
+
+      controls.appendChild(minusBtn);
+      controls.appendChild(countSpan);
+      controls.appendChild(plusBtn);
+
+      row.appendChild(info);
+      row.appendChild(controls);
+      els.hintsContainer.appendChild(row);
+    });
+  }
+
+  /* ===== 機種メモ描画 ===== */
+  function renderNotes() {
+    const machine = appState.currentMachine;
+    els.machineMeta.textContent = machine.maker + ' / 導入:' + machine.releaseDate;
+    els.machineNotes.textContent = machine.notes || '';
+  }
+
+  function renderAll() {
+    renderBaseTrials();
+    renderCategoryTabs();
+    renderCounters();
+    renderConfirmations();
+    renderHints();
+    renderNotes();
+    updateInferenceAndDashboard();
+  }
+
+  /* ===== 結果テキストコピー ===== */
+  function buildShareText() {
+    const m = appState.currentMachine;
+    const s = appState.currentState;
+    const r = appState.lastResult;
+    if (!m || !s || !r) return '';
+
+    const preset = Engine.PRIOR_PRESETS[appState.priorMode] || Engine.PRIOR_PRESETS.even;
+    const lines = [];
+    lines.push('【' + m.name + ' 設定判別結果】');
+    lines.push('事前分布: ' + preset.label);
+
+    const trialParts = (m.baseTrials || []).map(function (t) {
+      return t.shortLabel + ':' + (s.baseTrials[t.id] || 0) + 'G';
+    });
+    if (trialParts.length > 0) {
+      lines.push(trialParts.join(' / '));
+    }
+
+    lines.push('');
+    lines.push('■ 設定期待度');
+    for (let i = 0; i < 6; i++) {
+      const tag = r.excluded[i] ? ' (除外)' : (r.topSettings.indexOf(i + 1) !== -1 ? ' ★' : '');
+      lines.push('設定' + (i + 1) + ': ' + r.probabilities[i].toFixed(1) + '%' + tag);
+    }
+    lines.push('設定4以上合算: ' + r.highSettingProb.toFixed(1) + '% / 偶数設定: ' + r.evenOdd.even.toFixed(1) + '%');
+
+    const activeCounters = (m.counters || []).filter(function (c) {
+      return (s.counters[c.id] || 0) > 0 || (c.denominatorType === 'selfTrials' && (s.counterTrials[c.id] || 0) > 0);
+    });
+    if (activeCounters.length > 0) {
+      lines.push('');
+      lines.push('■ 実戦データ');
+      activeCounters.forEach(function (c) {
+        const hits = s.counters[c.id] || 0;
+        const trials = getDenominatorValue(c);
+        const rate = Engine.formatObservedRate(hits, trials, c.displayFormat || 'fraction');
+        lines.push('・' + c.label + ': ' + hits + '回 (' + rate + ')');
+      });
+    }
+
+    const activeConfs = (m.confirmations || []).filter(function (cf) {
+      return Boolean(s.confirmations[cf.id]);
+    });
+    if (activeConfs.length > 0) {
+      lines.push('');
+      lines.push('■ 確定・否定系');
+      activeConfs.forEach(function (cf) {
+        lines.push('・' + cf.label);
+      });
+    }
+
+    const activeHints = (m.hints || []).filter(function (h) {
+      return (s.hints[h.id] || 0) > 0;
+    });
+    if (activeHints.length > 0) {
+      lines.push('');
+      lines.push('■ 示唆系');
+      activeHints.forEach(function (h) {
+        lines.push('・' + h.label + ': ' + s.hints[h.id] + '回');
+      });
+    }
+
+    return lines.join('\n');
+  }
+
+  async function copyResultToClipboard() {
+    const text = buildShareText();
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast('判別結果をクリップボードにコピーしました');
+    } catch (_) {
+      showToast('コピーに失敗しました（ブラウザ権限を確認してください）');
+    }
+  }
+
+  /* ===== ユーティリティ ===== */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ===== イベント初期化 ===== */
+  function bindGlobalEvents() {
+    els.machineSelect.addEventListener('change', function () {
+      loadMachine(els.machineSelect.value);
+    });
+
+    els.priorBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const mode = btn.dataset.prior;
+        if (!Engine.PRIOR_PRESETS[mode]) return;
+        appState.priorMode = mode;
+        els.priorBtns.forEach(function (b) {
+          b.classList.toggle('active', b.dataset.prior === mode);
+        });
+        savePrefs();
+        updateInferenceAndDashboard();
+      });
+    });
+
+    els.copyResultBtn.addEventListener('click', copyResultToClipboard);
+
+    els.toggleDashboardBtn.addEventListener('click', function () {
+      const collapsed = els.dashboard.classList.toggle('is-collapsed');
+      els.toggleDashboardBtn.textContent = collapsed ? '▼' : '▲';
+      els.toggleDashboardBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      els.toggleDashboardBtn.setAttribute('aria-label', collapsed ? 'グラフを展開する' : 'グラフを折りたたむ');
+    });
+
+    els.resetBtn.addEventListener('click', function () {
+      els.resetModal.classList.remove('hidden');
+    });
+
+    els.resetCancelBtn.addEventListener('click', function () {
+      els.resetModal.classList.add('hidden');
+    });
+
+    els.resetModal.addEventListener('click', function (e) {
+      if (e.target === els.resetModal) {
+        els.resetModal.classList.add('hidden');
+      }
+    });
+
+    els.resetConfirmBtn.addEventListener('click', function () {
+      if (appState.currentMachine) {
+        appState.currentState = createEmptyMachineState(appState.currentMachine);
+        saveMachineState();
+        renderAll();
+        showToast(appState.currentMachine.shortName + ' のデータをリセットしました');
+      }
+      els.resetModal.classList.add('hidden');
+    });
+  }
+
+  /* ===== アプリ起動 ===== */
+  async function init() {
+    setupPasscodeGate();
+    initDashboardBars();
+    bindGlobalEvents();
+
+    const prefs = loadPrefs();
+    if (prefs.priorMode && Engine.PRIOR_PRESETS[prefs.priorMode]) {
+      appState.priorMode = prefs.priorMode;
+      els.priorBtns.forEach(function (b) {
+        b.classList.toggle('active', b.dataset.prior === appState.priorMode);
+      });
+    }
+
+    try {
+      const embedded = getEmbeddedData();
+      const indexData = embedded && embedded.index
+        ? embedded.index
+        : await fetchJson('data/machines.json');
+      appState.indexList = indexData.machines || [];
+      els.machineSelect.innerHTML = '';
+
+      appState.indexList.forEach(function (m) {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = (m.badge ? '[' + m.badge + '] ' : '') + m.name;
+        els.machineSelect.appendChild(opt);
+      });
+
+      if (appState.indexList.length === 0) {
+        throw new Error('機種一覧が空です');
+      }
+
+      const initialId = appState.indexList.some(function (m) {
+        return m.id === prefs.lastMachineId;
+      })
+        ? prefs.lastMachineId
+        : appState.indexList[0].id;
+
+      await loadMachine(initialId);
+    } catch (err) {
+      els.statusMessage.textContent =
+        '初期化エラー: ' + err.message +
+        '（ローカルHTTPサーバー経由でアクセスしてください）';
+      els.statusMessage.classList.remove('hidden');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+  </script>
+</body>
+</html>

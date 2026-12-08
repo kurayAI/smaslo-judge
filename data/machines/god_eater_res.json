@@ -4,7 +4,7 @@
   "shortName": "ゴッドイーター",
   "maker": "セブンリーグ（山佐ネクスト）",
   "releaseDate": "2024-07-22",
-  "notes": "AT初当り・CZ合算に加え、通常滞在時の弱チェリー/スイカ・チャンス目からのCZ当選率、強チェリーからのAT直撃に設定差あり。AT終了画面・ストーリー後サブ液晶ボイス・ケロットトロフィー・獲得枚数表示（246/456/555/666OVER）で設定を絞り込む。※掲載数値は攻略メディア等の二次情報に基づきます。",
+  "notes": "AT初当り・CZ合算に加え、通常滞在時の弱チェリー/スイカ・チャンス目からのCZ当選率、強チェリーからのAT直撃（設定1:0.4%〜設定6:5.9%）が数値判別の柱（強チェリーからのCZ当選率55.2%および高確中のCZ当選率は全設定共通のため除外）。AT終了画面・ストーリー後サブ液晶ボイス・ケロットトロフィー・獲得枚数OVER表示・連打上乗せ（+44/+55/+66）・ユウタイマー「6」ハズレで絞り込む。※掲載数値は攻略メディア等の二次情報に基づきます。",
   "baseTrials": [
     {
       "id": "totalGames",
@@ -65,140 +65,175 @@
   "confirmations": [
     {
       "id": "trophy_bronze",
-      "label": "ケロットトロフィー：銅（設定2以上）",
+      "label": "[トロフィー] ケロット・銅（設定2以上）",
       "excludedSettings": [1]
     },
     {
       "id": "trophy_silver",
-      "label": "ケロットトロフィー：銀（設定3以上）",
+      "label": "[トロフィー] ケロット・銀（設定3以上）",
       "excludedSettings": [1, 2]
     },
     {
       "id": "trophy_gold",
-      "label": "ケロットトロフィー：金（設定4以上）",
+      "label": "[トロフィー] ケロット・金（設定4以上）",
       "excludedSettings": [1, 2, 3]
     },
     {
       "id": "trophy_kerotto",
-      "label": "ケロットトロフィー：ケロット柄（設定5以上）",
+      "label": "[トロフィー] ケロット・ケロット柄（設定5以上）",
       "excludedSettings": [1, 2, 3, 4]
     },
     {
       "id": "trophy_rainbow",
-      "label": "ケロットトロフィー：虹（設定6濃厚）",
+      "label": "[トロフィー] ケロット・虹（設定6濃厚）",
       "excludedSettings": [1, 2, 3, 4, 5]
     },
     {
       "id": "screen_yu",
-      "label": "AT終了画面：ユウ（設定2・3・4否定）",
+      "label": "[AT終了] ユウ（設定2・3・4否定）",
       "excludedSettings": [2, 3, 4]
     },
     {
       "id": "screen_cafe",
-      "label": "AT終了画面：カフェ（偶数設定濃厚）",
+      "label": "[AT終了] カフェ（偶数設定濃厚）",
       "excludedSettings": [1, 3, 5]
     },
     {
       "id": "screen_rindo",
-      "label": "AT終了画面：リンドウ（設定3以上）",
+      "label": "[AT終了] リンドウ（設定3以上）",
       "excludedSettings": [1, 2]
     },
     {
       "id": "screen_shio",
-      "label": "AT終了画面：シオ（設定4以上）",
+      "label": "[AT終了] シオ（設定4以上）",
       "excludedSettings": [1, 2, 3]
     },
     {
       "id": "screen_all",
-      "label": "AT終了画面：キャラ集合（設定5以上）",
+      "label": "[AT終了] キャラ集合（設定5以上）",
       "excludedSettings": [1, 2, 3, 4]
     },
     {
       "id": "screen_mini",
-      "label": "AT終了画面：ミニキャラ（設定6濃厚）",
+      "label": "[AT終了] ミニキャラ（設定6濃厚）",
       "excludedSettings": [1, 2, 3, 4, 5]
     },
     {
       "id": "voice_yu",
-      "label": "ボイス：ユウ（設定2・3否定）",
+      "label": "[ボイス] ユウ（設定2・3否定）",
       "excludedSettings": [2, 3]
     },
     {
       "id": "voice_erina",
-      "label": "ボイス：エリナ（偶数設定濃厚）",
+      "label": "[ボイス] エリナ（偶数設定濃厚）",
       "excludedSettings": [1, 3, 5]
     },
     {
       "id": "voice_rindo",
-      "label": "ボイス：リンドウ（設定2以上）",
+      "label": "[ボイス] リンドウ（設定2以上）",
       "excludedSettings": [1]
     },
     {
       "id": "voice_shio",
-      "label": "ボイス：シオ（設定5以上）",
+      "label": "[ボイス] シオ「いただきま～す！」（設定5以上）",
       "excludedSettings": [1, 2, 3, 4]
     },
     {
       "id": "medal_246",
-      "label": "獲得枚数：246OVER（偶数設定濃厚）",
+      "label": "[枚数] 246OVER（偶数設定濃厚）",
       "excludedSettings": [1, 3, 5]
     },
     {
       "id": "medal_456",
-      "label": "獲得枚数：456OVER（設定4以上）",
+      "label": "[枚数] 456OVER（設定4以上）",
       "excludedSettings": [1, 2, 3]
     },
     {
       "id": "medal_555",
-      "label": "獲得枚数：555OVER（設定5以上）",
+      "label": "[枚数] 555OVER（設定5以上）",
       "excludedSettings": [1, 2, 3, 4]
     },
     {
       "id": "medal_666",
-      "label": "獲得枚数：666OVER（設定6濃厚）",
+      "label": "[枚数] 666OVER（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "renda_44",
+      "label": "[連打上乗せ] ＋44枚表示（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "renda_55",
+      "label": "[連打上乗せ] ＋55枚表示（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "renda_66",
+      "label": "[連打上乗せ] ＋66枚表示（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "yu_timer_6_miss",
+      "label": "[演出] ユウタイマー「6」開始→AT非当選（設定6濃厚）",
       "excludedSettings": [1, 2, 3, 4, 5]
     }
   ],
   "hints": [
     {
+      "id": "screen_default",
+      "label": "[AT終了] キャラなし（デフォルト）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
       "id": "screen_kota",
-      "label": "AT終了画面：コウタ（高設定示唆・弱）",
+      "label": "[AT終了] コウタ（高設定示唆・弱）",
       "weights": [1.0, 1.0, 1.1, 1.3, 1.35, 1.45]
     },
     {
       "id": "screen_soma",
-      "label": "AT終了画面：ソーマ（高設定示唆・強）",
+      "label": "[AT終了] ソーマ（高設定示唆・強）",
       "weights": [1.0, 1.0, 1.15, 1.6, 1.8, 2.0]
     },
     {
       "id": "screen_alisa",
-      "label": "AT終了画面：アリサ（偶数示唆・弱）",
+      "label": "[AT終了] アリサ（偶数示唆・弱）",
       "weights": [0.85, 1.25, 0.85, 1.25, 0.85, 1.25]
     },
     {
       "id": "screen_sakuya",
-      "label": "AT終了画面：サクヤ（偶数示唆・強）",
+      "label": "[AT終了] サクヤ（偶数示唆・強）",
       "weights": [0.7, 1.45, 0.7, 1.45, 0.7, 1.45]
     },
     {
+      "id": "voice_default",
+      "label": "[ボイス] コウタ / アリサ（デフォルト）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
       "id": "voice_hibari",
-      "label": "ボイス：ヒバリ（偶数示唆・弱）",
+      "label": "[ボイス] ヒバリ（偶数示唆・弱）",
       "weights": [0.85, 1.25, 0.85, 1.25, 0.85, 1.25]
     },
     {
       "id": "voice_sakuya",
-      "label": "ボイス：サクヤ（偶数示唆・強）",
+      "label": "[ボイス] サクヤ（偶数示唆・強）",
       "weights": [0.7, 1.45, 0.7, 1.45, 0.7, 1.45]
     },
     {
       "id": "voice_soma",
-      "label": "ボイス：ソーマ（高設定示唆・弱）",
+      "label": "[ボイス] ソーマ（高設定示唆・弱）",
       "weights": [1.0, 1.0, 1.1, 1.3, 1.35, 1.45]
     },
     {
       "id": "voice_ren",
-      "label": "ボイス：レン（高設定示唆・強）",
+      "label": "[ボイス] レン（高設定示唆・強）",
       "weights": [1.0, 1.0, 1.15, 1.6, 1.8, 2.0]
+    },
+    {
+      "id": "zone_200_450_hit",
+      "label": "[ゾーン] 200G / 450G規定ゲーム数AT当選（高設定優遇）",
+      "weights": [1.0, 1.05, 1.15, 1.3, 1.45, 1.6]
     }
   ]
 }

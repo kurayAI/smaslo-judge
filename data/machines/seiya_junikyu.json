@@ -4,7 +4,7 @@
   "shortName": "聖闘士星矢 黄金十二宮",
   "maker": "サンスリー（SANYOグループ）",
   "releaseDate": "2026-11-02",
-  "notes": "【2026年11月新台】公開済みのAT初当り・CZ合算確率、AT終了画面、クジラッキートロフィーで構成。CZ合算確率は設定差が小さく設定5＞6の逆転もあるため、AT初当りと確定・示唆系を重視。※小役確率・AT直撃確率・守護星座選択率の詳細数値は現時点で未公開のため推測値を入れず未収録です（判明次第追加予定）。掲載数値は攻略メディア等の二次情報に基づきます。",
+  "notes": "【2026年11月新台・最新解析反映】AT初当り・CZ合算に加え、設定1〜6で8倍差がある「規定周期到達時のAT直撃当選率（一輝非滞在時：0.78%〜6.25%）」を収録。CZ合算は設定5＞6の非単調箇所があるため、AT直撃・AT終了画面・クジラッキートロフィー・カード演出（海の星座）・ED中PUSHランプで判別する。※弱チェリー/スイカ等の単独小役確率は設定差なし（または微差）のため未収録、守護星座選択率の詳細1〜6数値は未公開のため示唆カウントで収録。掲載数値は攻略メディア等の二次情報に基づきます。",
   "baseTrials": [
     {
       "id": "totalGames",
@@ -33,65 +33,134 @@
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
       "probs": [0.00466418, 0.00467071, 0.00472367, 0.00493827, 0.00507099, 0.00499251]
+    },
+    {
+      "id": "cycle_at_direct",
+      "label": "規定周期到達→AT直撃（一輝非滞在）",
+      "category": "初当り",
+      "denominatorType": "selfTrials",
+      "trialLabel": "規定周期到達回数（一輝非滞在）",
+      "displayFormat": "percent",
+      "probs": [0.0078, 0.0156, 0.0234, 0.0391, 0.0391, 0.0625]
     }
   ],
   "confirmations": [
     {
       "id": "trophy_bronze",
-      "label": "クジラッキートロフィー：銅（設定2以上）",
+      "label": "[トロフィー] クジラッキー・銅（設定2以上）",
       "excludedSettings": [1]
     },
     {
       "id": "trophy_silver",
-      "label": "クジラッキートロフィー：銀（設定3以上）",
+      "label": "[トロフィー] クジラッキー・銀（設定3以上）",
       "excludedSettings": [1, 2]
     },
     {
       "id": "trophy_gold",
-      "label": "クジラッキートロフィー：金（設定4以上）",
+      "label": "[トロフィー] クジラッキー・金（設定4以上）",
       "excludedSettings": [1, 2, 3]
     },
     {
       "id": "trophy_kumanomi",
-      "label": "クジラッキートロフィー：クマノミ柄（設定5以上）",
+      "label": "[トロフィー] クジラッキー・クマノミ柄（設定5以上）",
       "excludedSettings": [1, 2, 3, 4]
     },
     {
       "id": "trophy_rainbow",
-      "label": "クジラッキートロフィー：虹（設定6濃厚）",
+      "label": "[トロフィー] クジラッキー・虹（設定6濃厚）",
       "excludedSettings": [1, 2, 3, 4, 5]
     },
     {
       "id": "screen_marin_shaina",
-      "label": "AT終了画面：マリン＆シャイナ（設定4以上）",
+      "label": "[AT終了] マリン＆シャイナ（設定4以上）",
       "excludedSettings": [1, 2, 3]
     },
     {
       "id": "screen_saori",
-      "label": "AT終了画面：沙織（設定6濃厚）",
+      "label": "[AT終了] 沙織（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "card_harisenbon",
+      "label": "[カード] ハリセンボン座（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "card_same",
+      "label": "[カード] サメ座（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "card_ebi",
+      "label": "[カード] エビ座（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "card_ankou",
+      "label": "[カード] アンコウ座（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "ed_lamp_green",
+      "label": "[ED] レア役PUSHランプ：緑（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "ed_lamp_red",
+      "label": "[ED] レア役PUSHランプ：赤（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "ed_lamp_rainbow",
+      "label": "[ED] レア役PUSHランプ：虹（設定6濃厚）",
       "excludedSettings": [1, 2, 3, 4, 5]
     }
   ],
   "hints": [
     {
+      "id": "screen_default",
+      "label": "[AT終了] 誰もいない（デフォルト）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
       "id": "screen_3chars",
-      "label": "AT終了画面：キャラ3人（奇数示唆）",
+      "label": "[AT終了] キャラ3人・紫龍/氷河/瞬（奇数示唆）",
       "weights": [1.3, 0.8, 1.3, 0.8, 1.3, 0.8]
     },
     {
       "id": "screen_4chars",
-      "label": "AT終了画面：キャラ4人（偶数示唆）",
+      "label": "[AT終了] キャラ4人・星矢含む（偶数示唆）",
       "weights": [0.8, 1.3, 0.8, 1.3, 0.8, 1.3]
     },
     {
       "id": "screen_running",
-      "label": "AT終了画面：走る青銅聖闘士達（高設定示唆）",
+      "label": "[AT終了] 走る青銅聖闘士達（高設定示唆）",
       "weights": [1.0, 1.0, 1.1, 1.35, 1.45, 1.55]
     },
     {
       "id": "screen_5chars",
-      "label": "AT終了画面：キャラ5人（高設定示唆・強）",
+      "label": "[AT終了] キャラ5人・一輝含む（高設定示唆・強）",
       "weights": [1.0, 1.0, 1.15, 1.6, 1.85, 2.1]
+    },
+    {
+      "id": "ed_lamp_white",
+      "label": "[ED] レア役PUSHランプ：白（デフォルト）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
+      "id": "ed_lamp_blue",
+      "label": "[ED] レア役PUSHランプ：青（奇数示唆）",
+      "weights": [1.3, 0.8, 1.3, 0.8, 1.3, 0.8]
+    },
+    {
+      "id": "ed_lamp_yellow",
+      "label": "[ED] レア役PUSHランプ：黄（偶数示唆）",
+      "weights": [0.8, 1.3, 0.8, 1.3, 0.8, 1.3]
+    },
+    {
+      "id": "constellation_high",
+      "label": "[加護] 守護星座：一輝 / 紫龍確認（高設定期待度UP）",
+      "weights": [1.0, 1.05, 1.15, 1.35, 1.5, 1.7]
     }
   ]
 }
