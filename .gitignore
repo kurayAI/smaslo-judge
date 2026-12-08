@@ -2,3 +2,7 @@
 Thumbs.db
 *.log
 node_modules/
+
+90_Chat_Logs/
+99_Handoff/
+dist/
