@@ -4,12 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b0f17">
-  <title>スマスロ設定判別ツール | リアルタイム推測＆小役カウンター</title>
+  <title>スマスロ設定判別ツール｜カバネリ海門・SAO2・ゴッドイーター・聖闘士星矢・ゴジエヴァ2 リアルタイム推測カウンター</title>
+  <meta name="description" content="ホール実戦中のスマホ片手操作に特化したスマスロ設定判別・小役カウンター。カバネリ海門決戦・SAO2・ゴッドイーター リザレクション・L聖闘士星矢 黄金十二宮・ゴジエヴァ2の最新解析値によるリアルタイムベイズ設定推測に対応。">
+
+  <!-- OGP / SNSシェア設定 -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="スマスロ設定判別ツール">
+  <meta property="og:title" content="スマスロ設定判別ツール｜カバネリ海門・SAO2・ゴッドイーター・聖闘士星矢・ゴジエヴァ2">
+  <meta property="og:description" content="片手操作でサクサク入力＆リアルタイム設定推測。確定系0%マスク・示唆カウント・機種別自動保存に対応したスマスロ設定判別Webアプリ。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="スマスロ設定判別ツール｜最新解析リアルタイム推測カウンター">
+  <meta name="twitter:description" content="カバネリ海門・SAO2・ゴッドイーター・聖闘士星矢・ゴジエヴァ2対応。ホール実戦中の片手入力に特化したベイズ設定推測ツール。">
+
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="is-locked">
-  <!-- テスト公開用 簡易パスコードロックゲート -->
-  <div id="passcode-overlay" class="passcode-overlay" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
+<body>
+  <!-- 全体ロックゲート（REQUIRE_PASSCODE = true の場合のみ表示） -->
+  <div id="passcode-overlay" class="passcode-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
     <div class="passcode-card">
       <span class="brand-badge">TEST ACCESS</span>
       <h2 id="passcode-title" class="passcode-title">テスト版アクセスロック</h2>
@@ -39,11 +51,17 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-badge">SMASLO</span>
-          <h1 class="brand-title">設定判別ツール</h1>
+          <h1 class="brand-title">設定判別</h1>
         </div>
-        <button type="button" id="reset-btn" class="btn-reset" aria-label="この機種の入力データをリセット">
-          リセット
-        </button>
+        <div class="header-actions">
+          <button type="button" id="faq-btn" class="btn-icon-faq" aria-label="使い方・FAQを開く" title="使い方・FAQ">?</button>
+          <button type="button" id="pro-status-btn" class="btn-pro-status is-free" aria-label="Pro版ステータス・パスコード入力">
+            FREE版 / Pro解放
+          </button>
+          <button type="button" id="reset-btn" class="btn-reset" aria-label="この機種の入力データをリセット">
+            リセット
+          </button>
+        </div>
       </div>
 
       <div class="header-controls">
@@ -150,15 +168,90 @@
         </p>
       </section>
 
-      <!-- 将来の収益化・note攻略記事リンク拡張枠 -->
-      <div id="monetization-slot" class="monetization-slot" aria-label="関連コンテンツ・攻略情報枠">
+      <!-- 収益化・note攻略記事導線スロット（Pro認証時は自動非表示） -->
+      <div id="monetization-slot" class="monetization-slot" aria-label="攻略記事・Pro版案内">
         <div class="monetization-inner">
-          <span class="monetization-label">GUIDE / INFO</span>
-          <p class="monetization-title">攻略記事・詳細解析リンク拡張エリア</p>
-          <p class="monetization-desc">将来的にnote攻略記事リンクや関連バナーを配置できる予約スロットです。</p>
+          <span class="monetization-label">NOTE 攻略ガイド / PRO版案内</span>
+          <p class="monetization-title">【実戦攻略】SAO2・カバネリ海門の押し引き基準＆Pro版パスコードはこちら（note）</p>
+          <p class="monetization-desc">Pro版を解放するとゴッドイーター・L聖闘士星矢・ゴジエヴァ2を含む全機種が利用可能になり、この案内枠も非表示になります。</p>
+          <div class="monetization-actions">
+            <a id="monetization-link" class="btn-monetization-cta" href="#note-url">攻略記事＆Proパスコードを見る →</a>
+            <button type="button" id="monetization-unlock-btn" class="btn-monetization-sub">パスコードをお持ちの方</button>
+          </div>
         </div>
       </div>
+
+      <!-- フッター（解析データ最終更新日アピール） -->
+      <footer id="app-footer" class="app-footer">
+        <span id="data-updated-text" class="footer-updated">解析データ更新日: 2026-12-08（最新解析反映済）</span>
+        <span class="footer-note">データはすべてお使いの端末内（localStorage）に自動保存されます</span>
+      </footer>
     </main>
+  </div>
+
+  <!-- Pro版パスコード認証モーダル -->
+  <div id="pro-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+    <div class="modal-card modal-pro">
+      <div class="modal-badge-row">
+        <span class="brand-badge brand-badge-pro">PRO MODE</span>
+      </div>
+      <h3 id="pro-modal-title" class="modal-title">Pro版パスコード認証</h3>
+      <p id="pro-modal-desc" class="modal-desc">
+        note / BOOTH で公開中のProパスコードを入力すると、全5機種が解放され画面下部の広告・案内枠が非表示になります。
+      </p>
+      <form id="pro-form" class="passcode-form" autocomplete="off" novalidate>
+        <label for="pro-passcode-input" class="sr-only">Proパスコード（4桁）</label>
+        <input
+          type="password"
+          id="pro-passcode-input"
+          class="passcode-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="4"
+          placeholder="••••"
+          autocomplete="off"
+          aria-describedby="pro-passcode-error"
+        >
+        <p id="pro-passcode-error" class="passcode-error hidden" role="alert"></p>
+        <button type="submit" id="pro-submit-btn" class="btn-passcode-submit">Pro版を解放する</button>
+      </form>
+      <a id="pro-guide-link" class="btn-pro-guide" href="#note-url">
+        パスコードの入手はこちら（note攻略記事・BOOTH案内）
+      </a>
+      <button type="button" id="pro-cancel-btn" class="btn-modal btn-modal-cancel btn-full">閉じる（無料版のまま使う）</button>
+    </div>
+  </div>
+
+  <!-- 使い方・FAQモーダル -->
+  <div id="faq-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="faq-modal-title">
+    <div class="modal-card modal-faq">
+      <div class="faq-head">
+        <h3 id="faq-modal-title" class="modal-title">使い方・よくある質問（FAQ）</h3>
+        <button type="button" id="faq-close-x" class="btn-faq-close-x" aria-label="閉じる">×</button>
+      </div>
+      <div class="faq-body">
+        <div class="faq-item">
+          <h4 class="faq-q">1. スマホのホーム画面へ追加する方法</h4>
+          <p class="faq-a">
+            <strong>Android（Chrome）</strong>：右上のメニュー（︙）→「ホーム画面に追加」→「追加」<br>
+            <strong>iPhone（Safari）</strong>：画面下の共有ボタン（□↑）→「ホーム画面に追加」→「追加」
+          </p>
+        </div>
+        <div class="faq-item">
+          <h4 class="faq-q">2. 入力データの保存仕様について</h4>
+          <p class="faq-a">
+            回転数・カウント・確定チェック・Pro認証状態はすべてお使いのブラウザ内（<code>localStorage</code>）に機種別で自動保存されます。外部サーバーへの送信はありません。ブラウザのサイトデータを削除するとリセットされます。
+          </p>
+        </div>
+        <div class="faq-item">
+          <h4 class="faq-q">3. Pro版（全機種解放・広告非表示）の解除方法</h4>
+          <p class="faq-a">
+            note攻略記事・BOOTHで案内中の4桁パスコードを、ヘッダー右上の「FREE版 / Pro解放」ボタンまたは鍵付き機種選択時の画面から入力してください。一度解除すると次回以降も自動でPro版として起動します。
+          </p>
+        </div>
+      </div>
+      <button type="button" id="faq-close-btn" class="btn-modal btn-modal-cancel btn-full">閉じる</button>
+    </div>
   </div>
 
   <!-- リセット確認モーダル -->

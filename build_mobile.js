@@ -34,11 +34,16 @@ function build() {
   const engineJs = readUtf8('js/engine.js');
   const rawAppJs = readUtf8('js/app.js');
 
-  // 自分専用オフライン版ではパスコードロックを無効化
-  const mobileAppJs = rawAppJs.replace(
-    /const\s+REQUIRE_PASSCODE\s*=\s*true\s*;/,
-    'const REQUIRE_PASSCODE = false;'
-  );
+  // 自分専用オフライン版では全体ロックを無効化し、全機種解放（Pro認証済）状態にする
+  const mobileAppJs = rawAppJs
+    .replace(
+      /const\s+REQUIRE_PASSCODE\s*=\s*(true|false)\s*;/,
+      'const REQUIRE_PASSCODE = false;'
+    )
+    .replace(
+      /const\s+FORCE_PRO_UNLOCKED\s*=\s*(true|false)\s*;/,
+      'const FORCE_PRO_UNLOCKED = true;'
+    );
 
   // 全機種インデックス＆全機種JSONを読み込んでバンドル
   const machinesIndex = JSON.parse(readUtf8('data/machines.json'));

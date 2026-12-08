@@ -226,7 +226,7 @@ body.is-locked .app-shell {
 
 .brand-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -234,14 +234,70 @@ body.is-locked .app-shell {
   text-overflow: ellipsis;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.btn-icon-faq {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-icon-faq:active {
+  background: #27344d;
+  color: #fff;
+}
+
+.btn-pro-status {
+  min-height: 34px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.btn-pro-status:active {
+  transform: scale(0.97);
+}
+
+.btn-pro-status.is-free {
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+}
+
+.btn-pro-status.is-pro {
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
 .btn-reset {
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 34px;
+  padding: 5px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(244, 63, 94, 0.45);
   background: rgba(244, 63, 94, 0.12);
   color: #fda4af;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -1072,38 +1128,208 @@ body.is-locked .app-shell {
 /* ===== 拡張枠（monetization-slot） ===== */
 .monetization-slot {
   border-radius: var(--radius-lg);
-  border: 1px dashed var(--border-strong);
-  background: linear-gradient(135deg, rgba(19, 26, 39, 0.9), rgba(27, 36, 54, 0.7));
-  padding: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: linear-gradient(145deg, rgba(24, 32, 48, 0.96), rgba(16, 22, 35, 0.96));
+  padding: 15px 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
 .monetization-inner {
-  text-align: center;
+  text-align: left;
 }
 
 .monetization-label {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  color: var(--accent-cyan);
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  margin-bottom: 6px;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
 }
 
 .monetization-title {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-secondary);
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.45;
 }
 
 .monetization-desc {
-  margin: 0;
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.monetization-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-monetization-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #0b0f17;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+
+.btn-monetization-cta:active {
+  transform: scale(0.98);
+  filter: brightness(0.95);
+}
+
+.btn-monetization-sub {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ===== フッター ===== */
+.app-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px 4px;
+  text-align: center;
+}
+
+.footer-updated {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer-note {
   font-size: 11px;
   color: var(--text-muted);
+}
+
+/* ===== Pro / FAQ モーダル追加スタイル ===== */
+.modal-badge-row {
+  margin-bottom: 8px;
+}
+
+.brand-badge-pro {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #0b0f17;
+}
+
+.btn-pro-guide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+}
+
+.btn-full {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.modal-faq {
+  max-width: 380px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.faq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.faq-head .modal-title {
+  margin: 0;
+}
+
+.btn-faq-close-x {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.faq-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-item {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.faq-q {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.faq-a {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.faq-a code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg-input);
+  color: #bae6fd;
+  font-size: 11px;
 }
 
 /* ===== モーダル ===== */

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "updatedAt": "2026-12-06",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-08",
   "machines": [
     {
       "id": "kabaneri_unato",
@@ -8,8 +8,10 @@
       "shortName": "カバネリ 海門決戦",
       "maker": "サミー（タイヨーエレック）",
       "releaseDate": "2026-03-02",
+      "updatedAt": "2026-12-08",
       "file": "data/machines/kabaneri_unato.json",
-      "badge": "定番"
+      "badge": "定番",
+      "tier": "free"
     },
     {
       "id": "sao2",
@@ -17,8 +19,10 @@
       "shortName": "SAO2",
       "maker": "パオン・ディーピー（大都技研グループ）",
       "releaseDate": "2026-06-08",
+      "updatedAt": "2026-12-08",
       "file": "data/machines/sao2.json",
-      "badge": "偶数優遇"
+      "badge": "偶数優遇",
+      "tier": "free"
     },
     {
       "id": "god_eater_res",
@@ -26,8 +30,10 @@
       "shortName": "ゴッドイーター",
       "maker": "セブンリーグ（山佐ネクスト）",
       "releaseDate": "2024-07-22",
+      "updatedAt": "2026-12-08",
       "file": "data/machines/god_eater_res.json",
-      "badge": "人気"
+      "badge": "人気",
+      "tier": "pro"
     },
     {
       "id": "seiya_junikyu",
@@ -35,8 +41,10 @@
       "shortName": "聖闘士星矢 黄金十二宮",
       "maker": "サンスリー（SANYOグループ）",
       "releaseDate": "2026-11-02",
+      "updatedAt": "2026-12-08",
       "file": "data/machines/seiya_junikyu.json",
-      "badge": "新台"
+      "badge": "新台",
+      "tier": "pro"
     },
     {
       "id": "godzilla_eva2",
@@ -44,8 +52,10 @@
       "shortName": "ゴジエヴァ2",
       "maker": "ビスティ（フィールズ）",
       "releaseDate": "2026-11-02",
+      "updatedAt": "2026-12-08",
       "file": "data/machines/godzilla_eva2.json",
-      "badge": "新台"
+      "badge": "新台",
+      "tier": "pro"
     }
   ]
 }

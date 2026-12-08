@@ -1,14 +1,19 @@
 /**
  * スマスロ設定判別Webアプリ メインUIコントローラ
- * - 外部JSON（data/machines.json + data/machines/*.json）による機種切替
- * - 機種別の入力状態を localStorage へ自動永続化
- * - SmasloEngine によるリアルタイム推測・横棒グラフ更新・結果テキストコピー
+ * - 一般公開・収益化基盤（無料版 / Pro版2段階制御、SEO/OGP、キャッシュバスター、FAQ、拡散導線）
+ * - 外部JSON（data/machines.json + data/machines/*.json）およびオフライン埋め込みJSON両対応
+ * - 機種別の入力状態・Pro認証状態を localStorage へ自動永続化
  */
-// ===== テスト公開用 簡易アクセスロック設定 =====
-// 一般公開時は REQUIRE_PASSCODE を false に変更するだけでロックを解除できます
-const REQUIRE_PASSCODE = true;
-const ACCESS_PASSCODE = '2026';
+
+// ===== 公開・Pro認証・収益化設定 =====
+const REQUIRE_PASSCODE = false;              // 入り口の強制ロック（一般公開時は false）
+const ACCESS_PASSCODE = '2026';              // 全体ロック用（REQUIRE_PASSCODE = true 時のみ使用）
+const FORCE_PRO_UNLOCKED = false;            // オフライン自分用ビルド時に build_mobile.js が true へ置換
+const PRO_PASSCODE = '2026';                 // Pro版パスコード（note / BOOTH で購入者へ案内）
+const PRO_GUIDE_URL = '#note-url';           // note攻略記事・BOOTH案内URL（公開時に実URLへ差し替え）
+const DATA_CACHE_VERSION = '20261208';       // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
 const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
+const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
 
 (function () {
   'use strict';
@@ -21,6 +26,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
 
   // アプリ状態
   const appState = {
+    indexData: null,
     indexList: [],
     machineCache: {},
     currentMachine: null,
@@ -28,6 +34,8 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     priorMode: 'even',
     activeCategory: 'すべて',
     lastResult: null,
+    lastShareText: '',
+    pendingProMachineId: null,
     toastTimer: null
   };
 
@@ -35,6 +43,8 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
   const els = {
     machineSelect: document.getElementById('machine-select'),
     priorBtns: Array.from(document.querySelectorAll('.prior-btn')),
+    faqBtn: document.getElementById('faq-btn'),
+    proStatusBtn: document.getElementById('pro-status-btn'),
     resetBtn: document.getElementById('reset-btn'),
     dashboard: document.getElementById('dashboard'),
     dashboardBars: document.getElementById('dashboard-bars'),
@@ -52,6 +62,20 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     hintsContainer: document.getElementById('hints-container'),
     machineMeta: document.getElementById('machine-meta'),
     machineNotes: document.getElementById('machine-notes'),
+    monetizationSlot: document.getElementById('monetization-slot'),
+    monetizationLink: document.getElementById('monetization-link'),
+    monetizationUnlockBtn: document.getElementById('monetization-unlock-btn'),
+    dataUpdatedText: document.getElementById('data-updated-text'),
+    proModal: document.getElementById('pro-modal'),
+    proModalDesc: document.getElementById('pro-modal-desc'),
+    proForm: document.getElementById('pro-form'),
+    proPasscodeInput: document.getElementById('pro-passcode-input'),
+    proPasscodeError: document.getElementById('pro-passcode-error'),
+    proGuideLink: document.getElementById('pro-guide-link'),
+    proCancelBtn: document.getElementById('pro-cancel-btn'),
+    faqModal: document.getElementById('faq-modal'),
+    faqCloseX: document.getElementById('faq-close-x'),
+    faqCloseBtn: document.getElementById('faq-close-btn'),
     resetModal: document.getElementById('reset-modal'),
     resetCancelBtn: document.getElementById('reset-cancel-btn'),
     resetConfirmBtn: document.getElementById('reset-confirm-btn'),
@@ -62,7 +86,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     passcodeError: document.getElementById('passcode-error')
   };
 
-  /* ===== 簡易パスコードロックゲート ===== */
+  /* ===== 全体アクセスロックゲート（REQUIRE_PASSCODE = true 時のみ） ===== */
   function isPasscodeUnlocked() {
     if (!REQUIRE_PASSCODE) return true;
     try {
@@ -76,9 +100,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     if (persist) {
       try {
         localStorage.setItem(STORAGE_UNLOCK_KEY, 'ok:' + ACCESS_PASSCODE);
-      } catch (_) {
-        // ストレージ不可環境でも当セッションは解除
-      }
+      } catch (_) {}
     }
     document.body.classList.remove('is-locked');
     if (els.passcodeOverlay) {
@@ -124,7 +146,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
 
     if (els.passcodeInput) {
       els.passcodeInput.addEventListener('input', function () {
-        // 数字以外を除去
         const digits = els.passcodeInput.value.replace(/[^0-9]/g, '').slice(0, 4);
         if (els.passcodeInput.value !== digits) {
           els.passcodeInput.value = digits;
@@ -141,6 +162,140 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         els.passcodeInput.focus();
       }, 50);
     }
+  }
+
+  /* ===== 無料版 / Pro版 認証・UI制御 ===== */
+  function isProUnlocked() {
+    if (FORCE_PRO_UNLOCKED) return true;
+    try {
+      const saved = localStorage.getItem(STORAGE_PRO_KEY);
+      return saved === 'true' || saved === 'ok:' + PRO_PASSCODE;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function persistProUnlocked() {
+    try {
+      localStorage.setItem(STORAGE_PRO_KEY, 'ok:' + PRO_PASSCODE);
+    } catch (_) {}
+  }
+
+  function isMachineLocked(entry) {
+    return Boolean(entry && entry.tier === 'pro' && !isProUnlocked());
+  }
+
+  function applyProUiState() {
+    const unlocked = isProUnlocked();
+
+    if (els.proStatusBtn) {
+      els.proStatusBtn.classList.toggle('is-pro', unlocked);
+      els.proStatusBtn.classList.toggle('is-free', !unlocked);
+      els.proStatusBtn.textContent = unlocked ? 'PRO版 認証済' : 'FREE版 / Pro解放';
+    }
+
+    if (els.monetizationSlot) {
+      els.monetizationSlot.classList.toggle('hidden', unlocked);
+    }
+
+    renderMachineSelectOptions();
+  }
+
+  function renderMachineSelectOptions() {
+    if (!els.machineSelect || !appState.indexList.length) return;
+    const currentId = appState.currentMachine ? appState.currentMachine.id : els.machineSelect.value;
+    els.machineSelect.innerHTML = '';
+
+    appState.indexList.forEach(function (m) {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      if (isMachineLocked(m)) {
+        opt.textContent = '🔒 [PRO] ' + m.name;
+      } else {
+        opt.textContent = (m.badge ? '[' + m.badge + '] ' : '') + m.name;
+      }
+      els.machineSelect.appendChild(opt);
+    });
+
+    if (currentId && appState.indexList.some(function (m) { return m.id === currentId; })) {
+      els.machineSelect.value = currentId;
+    }
+  }
+
+  function openProModal(targetEntry) {
+    appState.pendingProMachineId = targetEntry ? targetEntry.id : null;
+
+    if (els.proModalDesc) {
+      if (targetEntry) {
+        els.proModalDesc.textContent =
+          '「' + targetEntry.name + '」はPro版対象機種です。note / BOOTH で公開中のProパスコードを入力すると全5機種が解放され、広告・案内枠も非表示になります。';
+      } else {
+        els.proModalDesc.textContent =
+          'note / BOOTH で公開中のProパスコードを入力すると、全5機種が解放され画面下部の広告・案内枠が非表示になります。';
+      }
+    }
+
+    if (els.proPasscodeInput) {
+      els.proPasscodeInput.value = '';
+      els.proPasscodeInput.classList.remove('is-error');
+    }
+    if (els.proPasscodeError) {
+      els.proPasscodeError.textContent = '';
+      els.proPasscodeError.classList.add('hidden');
+    }
+    if (els.proModal) {
+      els.proModal.classList.remove('hidden');
+      setTimeout(function () {
+        if (els.proPasscodeInput) els.proPasscodeInput.focus();
+      }, 40);
+    }
+  }
+
+  function closeProModal() {
+    appState.pendingProMachineId = null;
+    if (els.proModal) {
+      els.proModal.classList.add('hidden');
+    }
+  }
+
+  function attemptProUnlock() {
+    const value = (els.proPasscodeInput.value || '').trim();
+    if (value === PRO_PASSCODE) {
+      const targetId = appState.pendingProMachineId;
+      persistProUnlocked();
+      applyProUiState();
+      closeProModal();
+      showToast('Pro版を解放しました（全機種利用可能・広告非表示）');
+      if (targetId) {
+        loadMachine(targetId);
+      }
+      return true;
+    }
+    els.proPasscodeInput.classList.add('is-error');
+    els.proPasscodeError.textContent = 'Proパスコードが一致しません。4桁の数字をご確認ください。';
+    els.proPasscodeError.classList.remove('hidden');
+    els.proPasscodeInput.value = '';
+    els.proPasscodeInput.focus();
+    return false;
+  }
+
+  function configureGuideLinks() {
+    const links = [els.monetizationLink, els.proGuideLink].filter(Boolean);
+    const isExternal = /^https?:\/\//i.test(PRO_GUIDE_URL);
+    links.forEach(function (anchor) {
+      anchor.setAttribute('href', PRO_GUIDE_URL);
+      if (isExternal) {
+        anchor.setAttribute('target', '_blank');
+        anchor.setAttribute('rel', 'noopener noreferrer');
+      } else {
+        anchor.removeAttribute('target');
+        anchor.removeAttribute('rel');
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          showToast('note / BOOTH 案内URLは公開設定後に反映されます');
+        });
+      }
+    });
   }
 
   /* ===== ストレージユーティリティ ===== */
@@ -160,9 +315,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         priorMode: appState.priorMode
       };
       localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(payload));
-    } catch (_) {
-      // プライベートブラウズ等で保存不可でも動作継続
-    }
+    } catch (_) {}
   }
 
   function createEmptyMachineState(machine) {
@@ -235,9 +388,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         STORAGE_STATE_PREFIX + appState.currentMachine.id,
         JSON.stringify(appState.currentState)
       );
-    } catch (_) {
-      // ignore storage quota errors
-    }
+    } catch (_) {}
   }
 
   /* ===== トースト ===== */
@@ -249,14 +400,21 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     }
     appState.toastTimer = setTimeout(function () {
       els.toast.classList.add('hidden');
-    }, 2200);
+    }, 2400);
   }
 
-  /* ===== JSON読み込み（オンラインfetch / オフライン埋め込み両対応） ===== */
-  async function fetchJson(url) {
-    const res = await fetch(url, { cache: 'no-cache' });
+  /* ===== JSON読み込み（キャッシュバスター付きオンラインfetch / オフライン埋め込み両対応） ===== */
+  function appendCacheVersion(url, versionTag) {
+    const ver = versionTag || DATA_CACHE_VERSION;
+    const sep = url.indexOf('?') === -1 ? '?' : '&';
+    return url + sep + 'v=' + encodeURIComponent(ver);
+  }
+
+  async function fetchJson(url, versionTag) {
+    const versionedUrl = appendCacheVersion(url, versionTag);
+    const res = await fetch(versionedUrl, { cache: 'no-cache' });
     if (!res.ok) {
-      throw new Error('HTTP ' + res.status + ' (' + url + ')');
+      throw new Error('HTTP ' + res.status + ' (' + versionedUrl + ')');
     }
     return res.json();
   }
@@ -265,11 +423,25 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     return window.SMASLO_EMBEDDED_DATA || null;
   }
 
+  function getCacheVersionTag(entry) {
+    const raw = (entry && entry.updatedAt) || (appState.indexData && appState.indexData.updatedAt) || DATA_CACHE_VERSION;
+    return String(raw).replace(/[^0-9A-Za-z]/g, '') || DATA_CACHE_VERSION;
+  }
+
   async function loadMachine(machineId) {
     const entry = appState.indexList.find(function (m) {
       return m.id === machineId;
     });
     if (!entry) return;
+
+    // Pro対象機種が未認証なら元の選択に戻してPro認証モーダルを開く
+    if (isMachineLocked(entry)) {
+      if (appState.currentMachine) {
+        els.machineSelect.value = appState.currentMachine.id;
+      }
+      openProModal(entry);
+      return;
+    }
 
     els.statusMessage.classList.add('hidden');
     try {
@@ -279,7 +451,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         if (embedded && embedded.machines && embedded.machines[machineId]) {
           machineData = embedded.machines[machineId];
         } else {
-          machineData = await fetchJson(entry.file);
+          machineData = await fetchJson(entry.file, getCacheVersionTag(entry));
         }
         appState.machineCache[machineId] = machineData;
       }
@@ -322,7 +494,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     );
     appState.lastResult = result;
 
-    // 棒グラフ更新
     const rows = els.dashboardBars.querySelectorAll('.bar-row');
     rows.forEach(function (row, idx) {
       const prob = result.probabilities[idx];
@@ -338,7 +509,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       val.textContent = isExcluded ? '0.0%' : prob.toFixed(1) + '%';
     });
 
-    // サマリーバッジ更新
     els.topSettingBadge.classList.remove('summary-pill-conflict');
     if (result.conflict) {
       els.topSettingBadge.textContent = '確定条件矛盾';
@@ -356,7 +526,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       els.evenOddBadge.textContent = '偶: ' + result.evenOdd.even.toFixed(1) + '%';
     }
 
-    // 警告表示
     if (result.warnings.length > 0) {
       els.warningBanner.textContent = result.warnings.map(function (w) {
         return '⚠ ' + w.message;
@@ -367,7 +536,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       els.warningBanner.classList.add('hidden');
     }
 
-    // カウンター側の実戦確率・警告状態も同期
     refreshCounterStatsInPlace(result);
   }
 
@@ -557,7 +725,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       mainRow.appendChild(controls);
       card.appendChild(mainRow);
 
-      // 独自試行数入力（selfTrials用）
       if (counter.denominatorType === 'selfTrials') {
         const trialRow = document.createElement('div');
         trialRow.className = 'self-trial-row';
@@ -599,7 +766,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         card.appendChild(trialRow);
       }
 
-      // 全設定1〜6の理論値詳細（折りたたみ）
       const details = document.createElement('details');
       details.className = 'theory-details';
       let tableHtml = '<summary class="theory-summary">設定1〜6の理論値を表示</summary><div class="theory-table">';
@@ -614,7 +780,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       details.innerHTML = tableHtml;
       card.appendChild(details);
 
-      // 矛盾・分母0警告テキスト領域
       const warnEl = document.createElement('div');
       warnEl.className = 'counter-warn-text js-counter-warn hidden';
       card.appendChild(warnEl);
@@ -767,11 +932,16 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     });
   }
 
-  /* ===== 機種メモ描画 ===== */
+  /* ===== 機種メモ＆解析更新日描画 ===== */
   function renderNotes() {
     const machine = appState.currentMachine;
     els.machineMeta.textContent = machine.maker + ' / 導入:' + machine.releaseDate;
     els.machineNotes.textContent = machine.notes || '';
+
+    const updatedAt = machine.updatedAt || (appState.indexData && appState.indexData.updatedAt) || '2026-12-08';
+    if (els.dataUpdatedText) {
+      els.dataUpdatedText.textContent = '解析データ更新日: ' + updatedAt + '（最新解析反映済）';
+    }
   }
 
   function renderAll() {
@@ -784,7 +954,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     updateInferenceAndDashboard();
   }
 
-  /* ===== 結果テキストコピー ===== */
+  /* ===== 結果テキストコピー（URL・ハッシュタグ拡散導線付き） ===== */
   function buildShareText() {
     const m = appState.currentMachine;
     const s = appState.currentState;
@@ -847,12 +1017,23 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       });
     }
 
+    // 拡散導線（HTTP/HTTPS環境ではURLを自動付与、file://環境ではURL行を省略）
+    lines.push('');
+    const proto = window.location && window.location.protocol;
+    if (proto === 'http:' || proto === 'https:') {
+      lines.push(window.location.origin + window.location.pathname);
+    }
+    lines.push('#スマスロ設定判別');
+
     return lines.join('\n');
   }
 
   async function copyResultToClipboard() {
     const text = buildShareText();
     if (!text) return;
+    appState.lastShareText = text;
+    els.copyResultBtn.dataset.lastCopied = text;
+
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
@@ -910,6 +1091,75 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       els.toggleDashboardBtn.setAttribute('aria-label', collapsed ? 'グラフを展開する' : 'グラフを折りたたむ');
     });
 
+    // Pro認証モーダル関連
+    if (els.proStatusBtn) {
+      els.proStatusBtn.addEventListener('click', function () {
+        if (isProUnlocked()) {
+          showToast('Pro版 認証済（全5機種解放・広告非表示）');
+        } else {
+          openProModal(null);
+        }
+      });
+    }
+
+    if (els.monetizationUnlockBtn) {
+      els.monetizationUnlockBtn.addEventListener('click', function () {
+        openProModal(null);
+      });
+    }
+
+    if (els.proForm) {
+      els.proForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        attemptProUnlock();
+      });
+    }
+
+    if (els.proPasscodeInput) {
+      els.proPasscodeInput.addEventListener('input', function () {
+        const digits = els.proPasscodeInput.value.replace(/[^0-9]/g, '').slice(0, 4);
+        if (els.proPasscodeInput.value !== digits) {
+          els.proPasscodeInput.value = digits;
+        }
+        if (digits.length > 0) {
+          els.proPasscodeInput.classList.remove('is-error');
+          els.proPasscodeError.classList.add('hidden');
+        }
+        if (digits.length === 4) {
+          attemptProUnlock();
+        }
+      });
+    }
+
+    if (els.proCancelBtn) {
+      els.proCancelBtn.addEventListener('click', closeProModal);
+    }
+
+    if (els.proModal) {
+      els.proModal.addEventListener('click', function (e) {
+        if (e.target === els.proModal) closeProModal();
+      });
+    }
+
+    // 使い方・FAQモーダル関連
+    function openFaqModal() {
+      if (els.faqModal) els.faqModal.classList.remove('hidden');
+    }
+
+    function closeFaqModal() {
+      if (els.faqModal) els.faqModal.classList.add('hidden');
+    }
+
+    if (els.faqBtn) els.faqBtn.addEventListener('click', openFaqModal);
+    if (els.faqCloseX) els.faqCloseX.addEventListener('click', closeFaqModal);
+    if (els.faqCloseBtn) els.faqCloseBtn.addEventListener('click', closeFaqModal);
+    if (els.faqModal) {
+      els.faqModal.addEventListener('click', function (e) {
+        if (e.target === els.faqModal) closeFaqModal();
+      });
+    }
+
+    // リセットモーダル関連
     els.resetBtn.addEventListener('click', function () {
       els.resetModal.classList.remove('hidden');
     });
@@ -938,6 +1188,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
   /* ===== アプリ起動 ===== */
   async function init() {
     setupPasscodeGate();
+    configureGuideLinks();
     initDashboardBars();
     bindGlobalEvents();
 
@@ -953,32 +1204,33 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       const embedded = getEmbeddedData();
       const indexData = embedded && embedded.index
         ? embedded.index
-        : await fetchJson('data/machines.json');
+        : await fetchJson('data/machines.json', DATA_CACHE_VERSION);
+      appState.indexData = indexData;
       appState.indexList = indexData.machines || [];
-      els.machineSelect.innerHTML = '';
-
-      appState.indexList.forEach(function (m) {
-        const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = (m.badge ? '[' + m.badge + '] ' : '') + m.name;
-        els.machineSelect.appendChild(opt);
-      });
 
       if (appState.indexList.length === 0) {
         throw new Error('機種一覧が空です');
       }
 
-      const initialId = appState.indexList.some(function (m) {
+      applyProUiState();
+
+      // 前回選択機種が利用可能（無料またはPro認証済）なら復元、ロック中なら先頭の無料機種へフォールバック
+      const savedEntry = appState.indexList.find(function (m) {
         return m.id === prefs.lastMachineId;
-      })
-        ? prefs.lastMachineId
-        : appState.indexList[0].id;
+      });
+      const firstAccessible = appState.indexList.find(function (m) {
+        return !isMachineLocked(m);
+      }) || appState.indexList[0];
+
+      const initialId = (savedEntry && !isMachineLocked(savedEntry))
+        ? savedEntry.id
+        : firstAccessible.id;
 
       await loadMachine(initialId);
     } catch (err) {
       els.statusMessage.textContent =
         '初期化エラー: ' + err.message +
-        '（ローカルHTTPサーバー経由でアクセスしてください）';
+        '（ローカルHTTPサーバー経由、またはオフライン単一HTML版でアクセスしてください）';
       els.statusMessage.classList.remove('hidden');
     }
   }

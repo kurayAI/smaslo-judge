@@ -4,7 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b0f17">
-  <title>スマスロ設定判別ツール | リアルタイム推測＆小役カウンター</title>
+  <title>スマスロ設定判別ツール｜カバネリ海門・SAO2・ゴッドイーター・聖闘士星矢・ゴジエヴァ2 リアルタイム推測カウンター</title>
+  <meta name="description" content="ホール実戦中のスマホ片手操作に特化したスマスロ設定判別・小役カウンター。カバネリ海門決戦・SAO2・ゴッドイーター リザレクション・L聖闘士星矢 黄金十二宮・ゴジエヴァ2の最新解析値によるリアルタイムベイズ設定推測に対応。">
+
+  <!-- OGP / SNSシェア設定 -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="スマスロ設定判別ツール">
+  <meta property="og:title" content="スマスロ設定判別ツール｜カバネリ海門・SAO2・ゴッドイーター・聖闘士星矢・ゴジエヴァ2">
+  <meta property="og:description" content="片手操作でサクサク入力＆リアルタイム設定推測。確定系0%マスク・示唆カウント・機種別自動保存に対応したスマスロ設定判別Webアプリ。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="スマスロ設定判別ツール｜最新解析リアルタイム推測カウンター">
+  <meta name="twitter:description" content="カバネリ海門・SAO2・ゴッドイーター・聖闘士星矢・ゴジエヴァ2対応。ホール実戦中の片手入力に特化したベイズ設定推測ツール。">
+
   <style>
 :root {
   --bg-base: #0b0f17;
@@ -234,7 +246,7 @@ body.is-locked .app-shell {
 
 .brand-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -242,14 +254,70 @@ body.is-locked .app-shell {
   text-overflow: ellipsis;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.btn-icon-faq {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-icon-faq:active {
+  background: #27344d;
+  color: #fff;
+}
+
+.btn-pro-status {
+  min-height: 34px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.btn-pro-status:active {
+  transform: scale(0.97);
+}
+
+.btn-pro-status.is-free {
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+}
+
+.btn-pro-status.is-pro {
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
 .btn-reset {
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 34px;
+  padding: 5px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(244, 63, 94, 0.45);
   background: rgba(244, 63, 94, 0.12);
   color: #fda4af;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -1080,38 +1148,208 @@ body.is-locked .app-shell {
 /* ===== 拡張枠（monetization-slot） ===== */
 .monetization-slot {
   border-radius: var(--radius-lg);
-  border: 1px dashed var(--border-strong);
-  background: linear-gradient(135deg, rgba(19, 26, 39, 0.9), rgba(27, 36, 54, 0.7));
-  padding: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: linear-gradient(145deg, rgba(24, 32, 48, 0.96), rgba(16, 22, 35, 0.96));
+  padding: 15px 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
 .monetization-inner {
-  text-align: center;
+  text-align: left;
 }
 
 .monetization-label {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  color: var(--accent-cyan);
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  margin-bottom: 6px;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
 }
 
 .monetization-title {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-secondary);
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.45;
 }
 
 .monetization-desc {
-  margin: 0;
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.monetization-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-monetization-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #0b0f17;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+
+.btn-monetization-cta:active {
+  transform: scale(0.98);
+  filter: brightness(0.95);
+}
+
+.btn-monetization-sub {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ===== フッター ===== */
+.app-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px 4px;
+  text-align: center;
+}
+
+.footer-updated {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer-note {
   font-size: 11px;
   color: var(--text-muted);
+}
+
+/* ===== Pro / FAQ モーダル追加スタイル ===== */
+.modal-badge-row {
+  margin-bottom: 8px;
+}
+
+.brand-badge-pro {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #0b0f17;
+}
+
+.btn-pro-guide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+}
+
+.btn-full {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.modal-faq {
+  max-width: 380px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.faq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.faq-head .modal-title {
+  margin: 0;
+}
+
+.btn-faq-close-x {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.faq-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-item {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.faq-q {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.faq-a {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.faq-a code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg-input);
+  color: #bae6fd;
+  font-size: 11px;
 }
 
 /* ===== モーダル ===== */
@@ -1198,7 +1436,7 @@ body.is-locked .app-shell {
   </style>
 </head>
 <body>
-  <!-- テスト公開用 簡易パスコードロックゲート -->
+  <!-- 全体ロックゲート（REQUIRE_PASSCODE = true の場合のみ表示） -->
   <div id="passcode-overlay" class="passcode-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
     <div class="passcode-card">
       <span class="brand-badge">TEST ACCESS</span>
@@ -1229,11 +1467,17 @@ body.is-locked .app-shell {
       <div class="header-top">
         <div class="brand">
           <span class="brand-badge">SMASLO</span>
-          <h1 class="brand-title">設定判別ツール</h1>
+          <h1 class="brand-title">設定判別</h1>
         </div>
-        <button type="button" id="reset-btn" class="btn-reset" aria-label="この機種の入力データをリセット">
-          リセット
-        </button>
+        <div class="header-actions">
+          <button type="button" id="faq-btn" class="btn-icon-faq" aria-label="使い方・FAQを開く" title="使い方・FAQ">?</button>
+          <button type="button" id="pro-status-btn" class="btn-pro-status is-free" aria-label="Pro版ステータス・パスコード入力">
+            FREE版 / Pro解放
+          </button>
+          <button type="button" id="reset-btn" class="btn-reset" aria-label="この機種の入力データをリセット">
+            リセット
+          </button>
+        </div>
       </div>
 
       <div class="header-controls">
@@ -1340,15 +1584,90 @@ body.is-locked .app-shell {
         </p>
       </section>
 
-      <!-- 将来の収益化・note攻略記事リンク拡張枠 -->
-      <div id="monetization-slot" class="monetization-slot" aria-label="関連コンテンツ・攻略情報枠">
+      <!-- 収益化・note攻略記事導線スロット（Pro認証時は自動非表示） -->
+      <div id="monetization-slot" class="monetization-slot" aria-label="攻略記事・Pro版案内">
         <div class="monetization-inner">
-          <span class="monetization-label">GUIDE / INFO</span>
-          <p class="monetization-title">攻略記事・詳細解析リンク拡張エリア</p>
-          <p class="monetization-desc">将来的にnote攻略記事リンクや関連バナーを配置できる予約スロットです。</p>
+          <span class="monetization-label">NOTE 攻略ガイド / PRO版案内</span>
+          <p class="monetization-title">【実戦攻略】SAO2・カバネリ海門の押し引き基準＆Pro版パスコードはこちら（note）</p>
+          <p class="monetization-desc">Pro版を解放するとゴッドイーター・L聖闘士星矢・ゴジエヴァ2を含む全機種が利用可能になり、この案内枠も非表示になります。</p>
+          <div class="monetization-actions">
+            <a id="monetization-link" class="btn-monetization-cta" href="#note-url">攻略記事＆Proパスコードを見る →</a>
+            <button type="button" id="monetization-unlock-btn" class="btn-monetization-sub">パスコードをお持ちの方</button>
+          </div>
         </div>
       </div>
+
+      <!-- フッター（解析データ最終更新日アピール） -->
+      <footer id="app-footer" class="app-footer">
+        <span id="data-updated-text" class="footer-updated">解析データ更新日: 2026-12-08（最新解析反映済）</span>
+        <span class="footer-note">データはすべてお使いの端末内（localStorage）に自動保存されます</span>
+      </footer>
     </main>
+  </div>
+
+  <!-- Pro版パスコード認証モーダル -->
+  <div id="pro-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+    <div class="modal-card modal-pro">
+      <div class="modal-badge-row">
+        <span class="brand-badge brand-badge-pro">PRO MODE</span>
+      </div>
+      <h3 id="pro-modal-title" class="modal-title">Pro版パスコード認証</h3>
+      <p id="pro-modal-desc" class="modal-desc">
+        note / BOOTH で公開中のProパスコードを入力すると、全5機種が解放され画面下部の広告・案内枠が非表示になります。
+      </p>
+      <form id="pro-form" class="passcode-form" autocomplete="off" novalidate>
+        <label for="pro-passcode-input" class="sr-only">Proパスコード（4桁）</label>
+        <input
+          type="password"
+          id="pro-passcode-input"
+          class="passcode-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="4"
+          placeholder="••••"
+          autocomplete="off"
+          aria-describedby="pro-passcode-error"
+        >
+        <p id="pro-passcode-error" class="passcode-error hidden" role="alert"></p>
+        <button type="submit" id="pro-submit-btn" class="btn-passcode-submit">Pro版を解放する</button>
+      </form>
+      <a id="pro-guide-link" class="btn-pro-guide" href="#note-url">
+        パスコードの入手はこちら（note攻略記事・BOOTH案内）
+      </a>
+      <button type="button" id="pro-cancel-btn" class="btn-modal btn-modal-cancel btn-full">閉じる（無料版のまま使う）</button>
+    </div>
+  </div>
+
+  <!-- 使い方・FAQモーダル -->
+  <div id="faq-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="faq-modal-title">
+    <div class="modal-card modal-faq">
+      <div class="faq-head">
+        <h3 id="faq-modal-title" class="modal-title">使い方・よくある質問（FAQ）</h3>
+        <button type="button" id="faq-close-x" class="btn-faq-close-x" aria-label="閉じる">×</button>
+      </div>
+      <div class="faq-body">
+        <div class="faq-item">
+          <h4 class="faq-q">1. スマホのホーム画面へ追加する方法</h4>
+          <p class="faq-a">
+            <strong>Android（Chrome）</strong>：右上のメニュー（︙）→「ホーム画面に追加」→「追加」<br>
+            <strong>iPhone（Safari）</strong>：画面下の共有ボタン（□↑）→「ホーム画面に追加」→「追加」
+          </p>
+        </div>
+        <div class="faq-item">
+          <h4 class="faq-q">2. 入力データの保存仕様について</h4>
+          <p class="faq-a">
+            回転数・カウント・確定チェック・Pro認証状態はすべてお使いのブラウザ内（<code>localStorage</code>）に機種別で自動保存されます。外部サーバーへの送信はありません。ブラウザのサイトデータを削除するとリセットされます。
+          </p>
+        </div>
+        <div class="faq-item">
+          <h4 class="faq-q">3. Pro版（全機種解放・広告非表示）の解除方法</h4>
+          <p class="faq-a">
+            note攻略記事・BOOTHで案内中の4桁パスコードを、ヘッダー右上の「FREE版 / Pro解放」ボタンまたは鍵付き機種選択時の画面から入力してください。一度解除すると次回以降も自動でPro版として起動します。
+          </p>
+        </div>
+      </div>
+      <button type="button" id="faq-close-btn" class="btn-modal btn-modal-cancel btn-full">閉じる</button>
+    </div>
   </div>
 
   <!-- リセット確認モーダル -->
@@ -1367,7 +1686,7 @@ body.is-locked .app-shell {
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
-  window.SMASLO_EMBEDDED_DATA = {"builtAt":"2026-12-08T04:18:46.287Z","offlineMode":true,"index":{"version":"1.0.0","updatedAt":"2026-12-06","machines":[{"id":"kabaneri_unato","name":"スマスロ 甲鉄城のカバネリ 海門決戦","shortName":"カバネリ 海門決戦","maker":"サミー（タイヨーエレック）","releaseDate":"2026-03-02","file":"data/machines/kabaneri_unato.json","badge":"定番"},{"id":"sao2","name":"スマスロ ソードアート・オンラインⅡ（SAO2）","shortName":"SAO2","maker":"パオン・ディーピー（大都技研グループ）","releaseDate":"2026-06-08","file":"data/machines/sao2.json","badge":"偶数優遇"},{"id":"god_eater_res","name":"スマスロ ゴッドイーター リザレクション","shortName":"ゴッドイーター","maker":"セブンリーグ（山佐ネクスト）","releaseDate":"2024-07-22","file":"data/machines/god_eater_res.json","badge":"人気"},{"id":"seiya_junikyu","name":"L聖闘士星矢 黄金十二宮","shortName":"聖闘士星矢 黄金十二宮","maker":"サンスリー（SANYOグループ）","releaseDate":"2026-11-02","file":"data/machines/seiya_junikyu.json","badge":"新台"},{"id":"godzilla_eva2","name":"Lパチスロ ゴジラ対エヴァンゲリオン 2","shortName":"ゴジエヴァ2","maker":"ビスティ（フィールズ）","releaseDate":"2026-11-02","file":"data/machines/godzilla_eva2.json","badge":"新台"}]},"machines":{"kabaneri_unato":{"id":"kabaneri_unato","name":"スマスロ 甲鉄城のカバネリ 海門決戦","shortName":"カバネリ 海門決戦","maker":"サミー（タイヨーエレック）","releaseDate":"2026-03-02","notes":"ボーナス初当り・ST初当り・下段ベル（共通13枚ベル・マイスロ非カウントのため自力カウント推奨）・駿城ボナ単チャンス目からの3000pt獲得を数値判別の軸とする。ST終了画面（水着は設定6濃厚・5000G以降に出現率上昇）、サブ液晶おみくじ（アイテムくじの吉凶・否定アイテム）、カバネリボナ中サンド目ボイス＆キャラ紹介、サミートロフィー、獲得枚数OVER表示で絞り込む。※CZ合算/各CZ確率（設定6実戦目安:約1/150〜1/180）および黒煙りポイント獲得率（設定1:約50%〜設定6:約76%）の設定1〜6段階別詳細値は主要解析サイトでも非公開のため推測値を入れず未収録です。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"bonus_first","label":"ボーナス初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00393391,0.00412712,0.00417362,0.0046729,0.00492126,0.00512558]},{"id":"st_first","label":"ST初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00236686,0.00246366,0.00250815,0.00279955,0.00300661,0.00313972]},{"id":"gedan_bell","label":"下段ベル（共通13枚ベル）","category":"小役","denominatorType":"totalGames","displayFormat":"fraction","probs":[0.00825764,0.00874126,0.00886525,0.0094162,0.00959693,0.01009082]},{"id":"hayajiro_3000pt","label":"駿城ボナ・単チャンス目→3000pt獲得","category":"ボーナス","denominatorType":"selfTrials","trialLabel":"駿城ボナ中・単チャンス目回数","displayFormat":"percent","probs":[0.012,0.02,0.02,0.02,0.02,0.023]}],"confirmations":[{"id":"screen_mizugi","label":"[ST終了] 無名＆菖蒲・水着（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"trophy_bronze","label":"[トロフィー] サミー・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] サミー・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] サミー・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kirin","label":"[トロフィー] サミー・キリン柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] サミー・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"omikuji_shokichi","label":"[おみくじ] 小吉「下はない…」（設定2以上）","excludedSettings":[1]},{"id":"omikuji_chukichi","label":"[おみくじ] 中吉「良き知らせ」（設定4以上）","excludedSettings":[1,2,3]},{"id":"omikuji_daikichi","label":"[おみくじ] 大吉「最高の幸運」（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"omikuji_katana","label":"[おみくじ] 来栖の刀（設定2・3否定）","excludedSettings":[2,3]},{"id":"omikuji_kendama","label":"[おみくじ] 無名のけん玉（設定1・3否定）","excludedSettings":[1,3]},{"id":"voice_mumei_2plus","label":"[ボイス] サンド目・無名「やっぱりこの台…普通じゃないね」（設定2以上）","excludedSettings":[1]},{"id":"voice_silent_5plus","label":"[ボイス] サンド目・ボイスなし（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"chara_biba_4plus","label":"[ボナ中] キャラ紹介：美馬（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_456","label":"[枚数] 456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"[枚数] 666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[ST終了] 鉄下駄（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_all","label":"[ST終了] 甲鉄城メンバー全員集合（高設定示唆）","weights":[1,1,1.1,1.4,1.6,1.8]},{"id":"omikuji_bow","label":"[おみくじ] 菖蒲の弓（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.4,1.5]},{"id":"omikuji_butterfly","label":"[おみくじ] ミヤマカラスアゲハ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]},{"id":"omikuji_jiketsu","label":"[おみくじ] 自決袋（設定1で出にくい）","weights":[0.4,1.1,1.1,1.15,1.15,1.2]},{"id":"omikuji_pistol","label":"[おみくじ] 無名の短銃（設定3で出にくい）","weights":[1.1,1.1,0.4,1.15,1.15,1.2]},{"id":"omikuji_tsuranuki","label":"[おみくじ] ツラヌキ筒（設定4で出にくい）","weights":[1.1,1.1,1.1,0.4,1.15,1.2]},{"id":"chara_male","label":"[ボナ中] キャラ紹介：男性・生駒/来栖/景之（奇数・3/5示唆）","weights":[1.05,0.85,1.3,0.85,1.35,0.85]},{"id":"chara_female","label":"[ボナ中] キャラ紹介：女性・無名/菖蒲/鰍＆侑那（偶数示唆）","weights":[0.85,1.3,0.85,1.3,0.85,1.3]},{"id":"voice_male_35","label":"[ボイス] サンド目・男性・景之除く（設定3・5示唆）","weights":[1,0.85,1.35,0.85,1.35,0.85]},{"id":"voice_female_even","label":"[ボイス] サンド目・女性・無名特定除く（偶数示唆）","weights":[0.85,1.3,0.85,1.3,0.85,1.3]},{"id":"voice_kageyuki_weak","label":"[ボイス] サンド目・景之「なぜ言わなかった 私をヒトだと！」（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"voice_kageyuki_mid","label":"[ボイス] サンド目・景之「私は…ヒトか、カバネか!?」（高設定示唆・中）","weights":[1,1,1.15,1.5,1.65,1.8]},{"id":"voice_kageyuki_strong","label":"[ボイス] サンド目・景之「今年は最後かな」（高設定示唆・強）","weights":[1,1,1.15,1.7,1.95,2.2]},{"id":"cycle3_hit","label":"[周期] 3周期目ボーナス当選（高設定期待度UP）","weights":[1,1.05,1.1,1.3,1.4,1.5]}]},"sao2":{"id":"sao2","name":"スマスロ ソードアート・オンラインⅡ（SAO2）","shortName":"SAO2","maker":"パオン・ディーピー（大都技研グループ）","releaseDate":"2026-06-08","notes":"偶数設定優遇かつ設定6が別格の非単調スペック（設定2＞3、設定4＞5）。AT初当り・CZ初当り・確定CZ（THE END）初当り・強チャンス目からの確定CZ当選率（設定1:0.4%〜設定6:5.1%・約12.8倍差）・強チャンス目B・低確スイカ→SC当選・強チェリー→CZ当選（低確/高確）が数値判別の柱。AT終了画面（全10種）・ED/マザーズロザリオ中ミニキャラ・コパンダトロフィー全5色・獲得枚数OVER表示で絞り込む。※高確移行率そのものやビーターモードの正確な設定1〜6数値は未公開のため未収録。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00258933,0.00274499,0.00271665,0.00305998,0.002936,0.0037092]},{"id":"cz_first","label":"CZ（スコードロンバトル）初当り","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00419463,0.00430478,0.00429738,0.0045683,0.0044405,0.00521648]},{"id":"confirmed_cz_the_end","label":"確定CZ（THE END）初当り","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00004956,0.00005689,0.00005686,0.00007255,0.00008727,0.0001413]},{"id":"strong_chance_to_confirmed_cz","label":"強チャンス目→確定CZ（THE END）当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"通常・強チャンス目（A/B合算）回数","displayFormat":"percent","probs":[0.004,0.008,0.008,0.016,0.023,0.051]},{"id":"strong_chance_b","label":"強チャンス目B","category":"小役","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00094607,0.00100705,0.00106815,0.00112918,0.00119019,0.00125125]},{"id":"suika_sc","label":"低確スイカ→SC当選","category":"小役","denominatorType":"selfTrials","trialLabel":"低確スイカ成立回数","displayFormat":"percent","probs":[0.402,0.445,0.41,0.484,0.422,0.551]},{"id":"strong_cherry_cz_low","label":"低確・強チェリー→CZ当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"低確・強チェリー回数","displayFormat":"percent","probs":[0.2,0.21,0.2,0.25,0.2,0.33]},{"id":"strong_cherry_cz_high","label":"高確・強チェリー→CZ当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"高確・強チェリー回数","displayFormat":"percent","probs":[0.5,0.51,0.52,0.55,0.58,0.6]}],"confirmations":[{"id":"screen_shirt","label":"[AT終了] Yシャツ・ベッド上のシノン（設定2以上）","excludedSettings":[1]},{"id":"screen_bath","label":"[AT終了] お風呂・シャワーのシノン（設定3以上）","excludedSettings":[1,2]},{"id":"screen_swimsuit","label":"[AT終了] 水着・全員集合（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_pajamas","label":"[AT終了] パジャマ・全員集合（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"trophy_bronze","label":"[トロフィー] コパンダ・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] コパンダ・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] コパンダ・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_inazuma","label":"[トロフィー] コパンダ・イナズマ柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] コパンダ・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"ed_shino_yui","label":"[ED] ミニキャラ：詩乃 / ユイ（設定4以上）","excludedSettings":[1,2,3]},{"id":"ed_pair_6","label":"[ED] ミニキャラ：シノン＆キリト / アスナ＆ユウキ（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"medal_456","label":"[枚数] 456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"[枚数] 666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[AT終了] キリト＆シノン（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_uniform","label":"[AT終了] 制服・横たわる詩乃（奇数示唆）","weights":[1.3,0.8,1.3,0.8,1.3,0.8]},{"id":"screen_sofa","label":"[AT終了] ソファー・横たわるシノン（偶数示唆）","weights":[0.8,1.3,0.8,1.3,0.8,1.3]},{"id":"screen_komorebi","label":"[AT終了] 木漏れ日・ヘカートⅡのシノン（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"screen_festival","label":"[AT終了] 夏祭り・浴衣のシノン（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2.1]},{"id":"screen_childhood","label":"[AT終了] 幼少期・こたつの詩乃（設定5以上チャンス・5優遇）","weights":[0.7,0.7,0.8,1,2.2,1.7]},{"id":"ed_kirito","label":"[ED] ミニキャラ：キリト（奇数示唆）","weights":[1.25,0.85,1.25,0.85,1.25,0.85]},{"id":"ed_sinon_yuuki","label":"[ED] ミニキャラ：シノン / ユウキ（偶数示唆）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"ed_lisbeth","label":"[ED] ミニキャラ：リズベット（奇数示唆・強）","weights":[1.45,0.7,1.45,0.7,1.45,0.7]},{"id":"ed_silica","label":"[ED] ミニキャラ：シリカ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"ed_jushix_leafa","label":"[ED] ミニキャラ：銃士X / リーファ（高設定示唆）","weights":[1,1,1.1,1.35,1.45,1.55]},{"id":"ed_asuna","label":"[ED] ミニキャラ：アスナ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]}]},"god_eater_res":{"id":"god_eater_res","name":"スマスロ ゴッドイーター リザレクション","shortName":"ゴッドイーター","maker":"セブンリーグ（山佐ネクスト）","releaseDate":"2024-07-22","notes":"AT初当り・CZ合算に加え、通常滞在時の弱チェリー/スイカ・チャンス目からのCZ当選率、強チェリーからのAT直撃（設定1:0.4%〜設定6:5.9%）が数値判別の柱（強チェリーからのCZ当選率55.2%および高確中のCZ当選率は全設定共通のため除外）。AT終了画面・ストーリー後サブ液晶ボイス・ケロットトロフィー・獲得枚数OVER表示・連打上乗せ（+44/+55/+66）・ユウタイマー「6」ハズレで絞り込む。※掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り（アラガミバースト）","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00284172,0.00290276,0.00302939,0.00315457,0.00330907,0.00344471]},{"id":"cz_total","label":"CZ合算","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00255102,0.0026434,0.00278474,0.00291206,0.00308356,0.00321957]},{"id":"strong_cherry_at","label":"通常・強チェリー→AT直撃","category":"初当り","denominatorType":"selfTrials","trialLabel":"通常・強チェリー回数","displayFormat":"percent","probs":[0.004,0.012,0.024,0.043,0.051,0.059]},{"id":"weak_rare_cz","label":"通常・弱チェ/スイカ→CZ当選","category":"小役","denominatorType":"selfTrials","trialLabel":"通常・弱チェ/スイカ回数","displayFormat":"percent","probs":[0.002,0.004,0.006,0.008,0.01,0.012]},{"id":"chance_cz","label":"通常・チャンス目→CZ当選","category":"小役","denominatorType":"selfTrials","trialLabel":"通常・チャンス目回数","displayFormat":"percent","probs":[0.158,0.172,0.191,0.211,0.234,0.249]}],"confirmations":[{"id":"trophy_bronze","label":"[トロフィー] ケロット・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] ケロット・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] ケロット・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kerotto","label":"[トロフィー] ケロット・ケロット柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] ケロット・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"screen_yu","label":"[AT終了] ユウ（設定2・3・4否定）","excludedSettings":[2,3,4]},{"id":"screen_cafe","label":"[AT終了] カフェ（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"screen_rindo","label":"[AT終了] リンドウ（設定3以上）","excludedSettings":[1,2]},{"id":"screen_shio","label":"[AT終了] シオ（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_all","label":"[AT終了] キャラ集合（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"screen_mini","label":"[AT終了] ミニキャラ（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"voice_yu","label":"[ボイス] ユウ（設定2・3否定）","excludedSettings":[2,3]},{"id":"voice_erina","label":"[ボイス] エリナ（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"voice_rindo","label":"[ボイス] リンドウ（設定2以上）","excludedSettings":[1]},{"id":"voice_shio","label":"[ボイス] シオ「いただきま～す！」（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"medal_246","label":"[枚数] 246OVER（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"medal_456","label":"[枚数] 456OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_555","label":"[枚数] 555OVER（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"medal_666","label":"[枚数] 666OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"renda_44","label":"[連打上乗せ] ＋44枚表示（設定4以上）","excludedSettings":[1,2,3]},{"id":"renda_55","label":"[連打上乗せ] ＋55枚表示（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"renda_66","label":"[連打上乗せ] ＋66枚表示（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"yu_timer_6_miss","label":"[演出] ユウタイマー「6」開始→AT非当選（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[AT終了] キャラなし（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_kota","label":"[AT終了] コウタ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"screen_soma","label":"[AT終了] ソーマ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]},{"id":"screen_alisa","label":"[AT終了] アリサ（偶数示唆・弱）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"screen_sakuya","label":"[AT終了] サクヤ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"voice_default","label":"[ボイス] コウタ / アリサ（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"voice_hibari","label":"[ボイス] ヒバリ（偶数示唆・弱）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"voice_sakuya","label":"[ボイス] サクヤ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"voice_soma","label":"[ボイス] ソーマ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"voice_ren","label":"[ボイス] レン（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]},{"id":"zone_200_450_hit","label":"[ゾーン] 200G / 450G規定ゲーム数AT当選（高設定優遇）","weights":[1,1.05,1.15,1.3,1.45,1.6]}]},"seiya_junikyu":{"id":"seiya_junikyu","name":"L聖闘士星矢 黄金十二宮","shortName":"聖闘士星矢 黄金十二宮","maker":"サンスリー（SANYOグループ）","releaseDate":"2026-11-02","notes":"【2026年11月新台・最新解析反映】AT初当り・CZ合算に加え、設定1〜6で8倍差がある「規定周期到達時のAT直撃当選率（一輝非滞在時：0.78%〜6.25%）」を収録。CZ合算は設定5＞6の非単調箇所があるため、AT直撃・AT終了画面・クジラッキートロフィー・カード演出（海の星座）・ED中PUSHランプで判別する。※弱チェリー/スイカ等の単独小役確率は設定差なし（または微差）のため未収録、守護星座選択率の詳細1〜6数値は未公開のため示唆カウントで収録。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り（Battle of ZODIAC）","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00274574,0.0028082,0.00289352,0.0031027,0.00318776,0.00322061]},{"id":"cz_total","label":"CZ合算（WHO ARE YOU?＋影ノ襲来）","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00466418,0.00467071,0.00472367,0.00493827,0.00507099,0.00499251]},{"id":"cycle_at_direct","label":"規定周期到達→AT直撃（一輝非滞在）","category":"初当り","denominatorType":"selfTrials","trialLabel":"規定周期到達回数（一輝非滞在）","displayFormat":"percent","probs":[0.0078,0.0156,0.0234,0.0391,0.0391,0.0625]}],"confirmations":[{"id":"trophy_bronze","label":"[トロフィー] クジラッキー・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] クジラッキー・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] クジラッキー・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kumanomi","label":"[トロフィー] クジラッキー・クマノミ柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] クジラッキー・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"screen_marin_shaina","label":"[AT終了] マリン＆シャイナ（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_saori","label":"[AT終了] 沙織（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"card_harisenbon","label":"[カード] ハリセンボン座（設定2以上）","excludedSettings":[1]},{"id":"card_same","label":"[カード] サメ座（設定4以上）","excludedSettings":[1,2,3]},{"id":"card_ebi","label":"[カード] エビ座（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"card_ankou","label":"[カード] アンコウ座（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"ed_lamp_green","label":"[ED] レア役PUSHランプ：緑（設定2以上）","excludedSettings":[1]},{"id":"ed_lamp_red","label":"[ED] レア役PUSHランプ：赤（設定4以上）","excludedSettings":[1,2,3]},{"id":"ed_lamp_rainbow","label":"[ED] レア役PUSHランプ：虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[AT終了] 誰もいない（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_3chars","label":"[AT終了] キャラ3人・紫龍/氷河/瞬（奇数示唆）","weights":[1.3,0.8,1.3,0.8,1.3,0.8]},{"id":"screen_4chars","label":"[AT終了] キャラ4人・星矢含む（偶数示唆）","weights":[0.8,1.3,0.8,1.3,0.8,1.3]},{"id":"screen_running","label":"[AT終了] 走る青銅聖闘士達（高設定示唆）","weights":[1,1,1.1,1.35,1.45,1.55]},{"id":"screen_5chars","label":"[AT終了] キャラ5人・一輝含む（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]},{"id":"ed_lamp_white","label":"[ED] レア役PUSHランプ：白（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"ed_lamp_blue","label":"[ED] レア役PUSHランプ：青（奇数示唆）","weights":[1.3,0.8,1.3,0.8,1.3,0.8]},{"id":"ed_lamp_yellow","label":"[ED] レア役PUSHランプ：黄（偶数示唆）","weights":[0.8,1.3,0.8,1.3,0.8,1.3]},{"id":"constellation_high","label":"[加護] 守護星座：一輝 / 紫龍確認（高設定期待度UP）","weights":[1,1.05,1.15,1.35,1.5,1.7]}]},"godzilla_eva2":{"id":"godzilla_eva2","name":"Lパチスロ ゴジラ対エヴァンゲリオン 2","shortName":"ゴジエヴァ2","maker":"ビスティ（フィールズ）","releaseDate":"2026-11-02","notes":"【2026年11月新台・最新解析反映】ボーナス初当り・AT初当りに加え、全設定1〜6数値が判明した「スイカ・緑チャンスアイコンからのCZ当選率（21.9%〜31.3%）」と「月蝕変異発動率（1/5333〜1/2399・約2.2倍差）」をすべて補間なしの確定公開値で収録。通常時の小役確率自体（スイカ1/128.0、弱チェリー1/90.0等）は全設定共通のためカウント不要。終了画面（否定2種含む）・獲得枚数OVER表示・ED中ボイスと併せて判別する。※掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"bonus_first","label":"ボーナス初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00426985,0.00436681,0.00450857,0.00483092,0.00496278,0.00512821]},{"id":"at_first","label":"AT初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00217155,0.00223964,0.00235018,0.00256148,0.00267237,0.00281294]},{"id":"suika_cz","label":"スイカ・緑アイコン→CZ当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"通常・スイカ/緑アイコン回数","displayFormat":"percent","probs":[0.219,0.234,0.25,0.281,0.297,0.313]},{"id":"gesshoku_heni","label":"月蝕変異 発動","category":"小役","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00018751,0.00022899,0.00026781,0.00031686,0.00036765,0.00041684]}],"confirmations":[{"id":"screen_mothra","label":"[終了画面] モスラ（設定1・3否定）","excludedSettings":[1,3]},{"id":"screen_xray","label":"[終了画面] Xレイ（設定2・4否定）","excludedSettings":[2,4]},{"id":"screen_rei_bg","label":"[終了画面] レイ背景（設定2以上）","excludedSettings":[1]},{"id":"screen_godzilla_eva","label":"[終了画面] ゴジラ＆初号機（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_all","label":"[終了画面] 全員集合（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"screen_kaworu","label":"[終了画面] カヲル（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"medal_222","label":"[枚数] 222枚OVER（設定2以上）","excludedSettings":[1]},{"id":"medal_456","label":"[枚数] 456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"[枚数] 666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"ed_rei","label":"[ED] ボイス：レイ（設定2以上）","excludedSettings":[1]},{"id":"ed_kaji","label":"[ED] ボイス：加持（設定4以上）","excludedSettings":[1,2,3]},{"id":"ed_gendo","label":"[ED] ボイス：ゲンドウ（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"ed_kaworu","label":"[ED] ボイス：カヲル（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_shinji","label":"[終了画面] シンジ（奇数示唆・基本）","weights":[1.25,0.85,1.25,0.85,1.25,0.85]},{"id":"screen_rei","label":"[終了画面] レイ（偶数示唆）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"screen_mari","label":"[終了画面] マリ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.4,1.5]},{"id":"screen_asuka","label":"[終了画面] アスカ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]}]}}};
+  window.SMASLO_EMBEDDED_DATA = {"builtAt":"2026-12-08T04:41:55.179Z","offlineMode":true,"index":{"version":"1.2.0","updatedAt":"2026-12-08","machines":[{"id":"kabaneri_unato","name":"スマスロ 甲鉄城のカバネリ 海門決戦","shortName":"カバネリ 海門決戦","maker":"サミー（タイヨーエレック）","releaseDate":"2026-03-02","updatedAt":"2026-12-08","file":"data/machines/kabaneri_unato.json","badge":"定番","tier":"free"},{"id":"sao2","name":"スマスロ ソードアート・オンラインⅡ（SAO2）","shortName":"SAO2","maker":"パオン・ディーピー（大都技研グループ）","releaseDate":"2026-06-08","updatedAt":"2026-12-08","file":"data/machines/sao2.json","badge":"偶数優遇","tier":"free"},{"id":"god_eater_res","name":"スマスロ ゴッドイーター リザレクション","shortName":"ゴッドイーター","maker":"セブンリーグ（山佐ネクスト）","releaseDate":"2024-07-22","updatedAt":"2026-12-08","file":"data/machines/god_eater_res.json","badge":"人気","tier":"pro"},{"id":"seiya_junikyu","name":"L聖闘士星矢 黄金十二宮","shortName":"聖闘士星矢 黄金十二宮","maker":"サンスリー（SANYOグループ）","releaseDate":"2026-11-02","updatedAt":"2026-12-08","file":"data/machines/seiya_junikyu.json","badge":"新台","tier":"pro"},{"id":"godzilla_eva2","name":"Lパチスロ ゴジラ対エヴァンゲリオン 2","shortName":"ゴジエヴァ2","maker":"ビスティ（フィールズ）","releaseDate":"2026-11-02","updatedAt":"2026-12-08","file":"data/machines/godzilla_eva2.json","badge":"新台","tier":"pro"}]},"machines":{"kabaneri_unato":{"id":"kabaneri_unato","name":"スマスロ 甲鉄城のカバネリ 海門決戦","shortName":"カバネリ 海門決戦","maker":"サミー（タイヨーエレック）","releaseDate":"2026-03-02","updatedAt":"2026-12-08","notes":"ボーナス初当り・ST初当り・下段ベル（共通13枚ベル・マイスロ非カウントのため自力カウント推奨）・駿城ボナ単チャンス目からの3000pt獲得を数値判別の軸とする。ST終了画面（水着は設定6濃厚・5000G以降に出現率上昇）、サブ液晶おみくじ（アイテムくじの吉凶・否定アイテム）、カバネリボナ中サンド目ボイス＆キャラ紹介、サミートロフィー、獲得枚数OVER表示で絞り込む。※CZ合算/各CZ確率（設定6実戦目安:約1/150〜1/180）および黒煙りポイント獲得率（設定1:約50%〜設定6:約76%）の設定1〜6段階別詳細値は主要解析サイトでも非公開のため推測値を入れず未収録です。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"bonus_first","label":"ボーナス初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00393391,0.00412712,0.00417362,0.0046729,0.00492126,0.00512558]},{"id":"st_first","label":"ST初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00236686,0.00246366,0.00250815,0.00279955,0.00300661,0.00313972]},{"id":"gedan_bell","label":"下段ベル（共通13枚ベル）","category":"小役","denominatorType":"totalGames","displayFormat":"fraction","probs":[0.00825764,0.00874126,0.00886525,0.0094162,0.00959693,0.01009082]},{"id":"hayajiro_3000pt","label":"駿城ボナ・単チャンス目→3000pt獲得","category":"ボーナス","denominatorType":"selfTrials","trialLabel":"駿城ボナ中・単チャンス目回数","displayFormat":"percent","probs":[0.012,0.02,0.02,0.02,0.02,0.023]}],"confirmations":[{"id":"screen_mizugi","label":"[ST終了] 無名＆菖蒲・水着（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"trophy_bronze","label":"[トロフィー] サミー・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] サミー・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] サミー・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kirin","label":"[トロフィー] サミー・キリン柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] サミー・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"omikuji_shokichi","label":"[おみくじ] 小吉「下はない…」（設定2以上）","excludedSettings":[1]},{"id":"omikuji_chukichi","label":"[おみくじ] 中吉「良き知らせ」（設定4以上）","excludedSettings":[1,2,3]},{"id":"omikuji_daikichi","label":"[おみくじ] 大吉「最高の幸運」（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"omikuji_katana","label":"[おみくじ] 来栖の刀（設定2・3否定）","excludedSettings":[2,3]},{"id":"omikuji_kendama","label":"[おみくじ] 無名のけん玉（設定1・3否定）","excludedSettings":[1,3]},{"id":"voice_mumei_2plus","label":"[ボイス] サンド目・無名「やっぱりこの台…普通じゃないね」（設定2以上）","excludedSettings":[1]},{"id":"voice_silent_5plus","label":"[ボイス] サンド目・ボイスなし（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"chara_biba_4plus","label":"[ボナ中] キャラ紹介：美馬（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_456","label":"[枚数] 456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"[枚数] 666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[ST終了] 鉄下駄（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_all","label":"[ST終了] 甲鉄城メンバー全員集合（高設定示唆）","weights":[1,1,1.1,1.4,1.6,1.8]},{"id":"omikuji_bow","label":"[おみくじ] 菖蒲の弓（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.4,1.5]},{"id":"omikuji_butterfly","label":"[おみくじ] ミヤマカラスアゲハ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]},{"id":"omikuji_jiketsu","label":"[おみくじ] 自決袋（設定1で出にくい）","weights":[0.4,1.1,1.1,1.15,1.15,1.2]},{"id":"omikuji_pistol","label":"[おみくじ] 無名の短銃（設定3で出にくい）","weights":[1.1,1.1,0.4,1.15,1.15,1.2]},{"id":"omikuji_tsuranuki","label":"[おみくじ] ツラヌキ筒（設定4で出にくい）","weights":[1.1,1.1,1.1,0.4,1.15,1.2]},{"id":"chara_male","label":"[ボナ中] キャラ紹介：男性・生駒/来栖/景之（奇数・3/5示唆）","weights":[1.05,0.85,1.3,0.85,1.35,0.85]},{"id":"chara_female","label":"[ボナ中] キャラ紹介：女性・無名/菖蒲/鰍＆侑那（偶数示唆）","weights":[0.85,1.3,0.85,1.3,0.85,1.3]},{"id":"voice_male_35","label":"[ボイス] サンド目・男性・景之除く（設定3・5示唆）","weights":[1,0.85,1.35,0.85,1.35,0.85]},{"id":"voice_female_even","label":"[ボイス] サンド目・女性・無名特定除く（偶数示唆）","weights":[0.85,1.3,0.85,1.3,0.85,1.3]},{"id":"voice_kageyuki_weak","label":"[ボイス] サンド目・景之「なぜ言わなかった 私をヒトだと！」（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"voice_kageyuki_mid","label":"[ボイス] サンド目・景之「私は…ヒトか、カバネか!?」（高設定示唆・中）","weights":[1,1,1.15,1.5,1.65,1.8]},{"id":"voice_kageyuki_strong","label":"[ボイス] サンド目・景之「今年は最後かな」（高設定示唆・強）","weights":[1,1,1.15,1.7,1.95,2.2]},{"id":"cycle3_hit","label":"[周期] 3周期目ボーナス当選（高設定期待度UP）","weights":[1,1.05,1.1,1.3,1.4,1.5]}]},"sao2":{"id":"sao2","name":"スマスロ ソードアート・オンラインⅡ（SAO2）","shortName":"SAO2","maker":"パオン・ディーピー（大都技研グループ）","releaseDate":"2026-06-08","updatedAt":"2026-12-08","notes":"偶数設定優遇かつ設定6が別格の非単調スペック（設定2＞3、設定4＞5）。AT初当り・CZ初当り・確定CZ（THE END）初当り・強チャンス目からの確定CZ当選率（設定1:0.4%〜設定6:5.1%・約12.8倍差）・強チャンス目B・低確スイカ→SC当選・強チェリー→CZ当選（低確/高確）が数値判別の柱。AT終了画面（全10種）・ED/マザーズロザリオ中ミニキャラ・コパンダトロフィー全5色・獲得枚数OVER表示で絞り込む。※高確移行率そのものやビーターモードの正確な設定1〜6数値は未公開のため未収録。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00258933,0.00274499,0.00271665,0.00305998,0.002936,0.0037092]},{"id":"cz_first","label":"CZ（スコードロンバトル）初当り","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00419463,0.00430478,0.00429738,0.0045683,0.0044405,0.00521648]},{"id":"confirmed_cz_the_end","label":"確定CZ（THE END）初当り","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00004956,0.00005689,0.00005686,0.00007255,0.00008727,0.0001413]},{"id":"strong_chance_to_confirmed_cz","label":"強チャンス目→確定CZ（THE END）当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"通常・強チャンス目（A/B合算）回数","displayFormat":"percent","probs":[0.004,0.008,0.008,0.016,0.023,0.051]},{"id":"strong_chance_b","label":"強チャンス目B","category":"小役","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00094607,0.00100705,0.00106815,0.00112918,0.00119019,0.00125125]},{"id":"suika_sc","label":"低確スイカ→SC当選","category":"小役","denominatorType":"selfTrials","trialLabel":"低確スイカ成立回数","displayFormat":"percent","probs":[0.402,0.445,0.41,0.484,0.422,0.551]},{"id":"strong_cherry_cz_low","label":"低確・強チェリー→CZ当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"低確・強チェリー回数","displayFormat":"percent","probs":[0.2,0.21,0.2,0.25,0.2,0.33]},{"id":"strong_cherry_cz_high","label":"高確・強チェリー→CZ当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"高確・強チェリー回数","displayFormat":"percent","probs":[0.5,0.51,0.52,0.55,0.58,0.6]}],"confirmations":[{"id":"screen_shirt","label":"[AT終了] Yシャツ・ベッド上のシノン（設定2以上）","excludedSettings":[1]},{"id":"screen_bath","label":"[AT終了] お風呂・シャワーのシノン（設定3以上）","excludedSettings":[1,2]},{"id":"screen_swimsuit","label":"[AT終了] 水着・全員集合（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_pajamas","label":"[AT終了] パジャマ・全員集合（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"trophy_bronze","label":"[トロフィー] コパンダ・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] コパンダ・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] コパンダ・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_inazuma","label":"[トロフィー] コパンダ・イナズマ柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] コパンダ・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"ed_shino_yui","label":"[ED] ミニキャラ：詩乃 / ユイ（設定4以上）","excludedSettings":[1,2,3]},{"id":"ed_pair_6","label":"[ED] ミニキャラ：シノン＆キリト / アスナ＆ユウキ（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"medal_456","label":"[枚数] 456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"[枚数] 666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[AT終了] キリト＆シノン（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_uniform","label":"[AT終了] 制服・横たわる詩乃（奇数示唆）","weights":[1.3,0.8,1.3,0.8,1.3,0.8]},{"id":"screen_sofa","label":"[AT終了] ソファー・横たわるシノン（偶数示唆）","weights":[0.8,1.3,0.8,1.3,0.8,1.3]},{"id":"screen_komorebi","label":"[AT終了] 木漏れ日・ヘカートⅡのシノン（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"screen_festival","label":"[AT終了] 夏祭り・浴衣のシノン（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2.1]},{"id":"screen_childhood","label":"[AT終了] 幼少期・こたつの詩乃（設定5以上チャンス・5優遇）","weights":[0.7,0.7,0.8,1,2.2,1.7]},{"id":"ed_kirito","label":"[ED] ミニキャラ：キリト（奇数示唆）","weights":[1.25,0.85,1.25,0.85,1.25,0.85]},{"id":"ed_sinon_yuuki","label":"[ED] ミニキャラ：シノン / ユウキ（偶数示唆）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"ed_lisbeth","label":"[ED] ミニキャラ：リズベット（奇数示唆・強）","weights":[1.45,0.7,1.45,0.7,1.45,0.7]},{"id":"ed_silica","label":"[ED] ミニキャラ：シリカ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"ed_jushix_leafa","label":"[ED] ミニキャラ：銃士X / リーファ（高設定示唆）","weights":[1,1,1.1,1.35,1.45,1.55]},{"id":"ed_asuna","label":"[ED] ミニキャラ：アスナ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]}]},"god_eater_res":{"id":"god_eater_res","name":"スマスロ ゴッドイーター リザレクション","shortName":"ゴッドイーター","maker":"セブンリーグ（山佐ネクスト）","releaseDate":"2024-07-22","updatedAt":"2026-12-08","notes":"AT初当り・CZ合算に加え、通常滞在時の弱チェリー/スイカ・チャンス目からのCZ当選率、強チェリーからのAT直撃（設定1:0.4%〜設定6:5.9%）が数値判別の柱（強チェリーからのCZ当選率55.2%および高確中のCZ当選率は全設定共通のため除外）。AT終了画面・ストーリー後サブ液晶ボイス・ケロットトロフィー・獲得枚数OVER表示・連打上乗せ（+44/+55/+66）・ユウタイマー「6」ハズレで絞り込む。※掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り（アラガミバースト）","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00284172,0.00290276,0.00302939,0.00315457,0.00330907,0.00344471]},{"id":"cz_total","label":"CZ合算","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00255102,0.0026434,0.00278474,0.00291206,0.00308356,0.00321957]},{"id":"strong_cherry_at","label":"通常・強チェリー→AT直撃","category":"初当り","denominatorType":"selfTrials","trialLabel":"通常・強チェリー回数","displayFormat":"percent","probs":[0.004,0.012,0.024,0.043,0.051,0.059]},{"id":"weak_rare_cz","label":"通常・弱チェ/スイカ→CZ当選","category":"小役","denominatorType":"selfTrials","trialLabel":"通常・弱チェ/スイカ回数","displayFormat":"percent","probs":[0.002,0.004,0.006,0.008,0.01,0.012]},{"id":"chance_cz","label":"通常・チャンス目→CZ当選","category":"小役","denominatorType":"selfTrials","trialLabel":"通常・チャンス目回数","displayFormat":"percent","probs":[0.158,0.172,0.191,0.211,0.234,0.249]}],"confirmations":[{"id":"trophy_bronze","label":"[トロフィー] ケロット・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] ケロット・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] ケロット・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kerotto","label":"[トロフィー] ケロット・ケロット柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] ケロット・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"screen_yu","label":"[AT終了] ユウ（設定2・3・4否定）","excludedSettings":[2,3,4]},{"id":"screen_cafe","label":"[AT終了] カフェ（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"screen_rindo","label":"[AT終了] リンドウ（設定3以上）","excludedSettings":[1,2]},{"id":"screen_shio","label":"[AT終了] シオ（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_all","label":"[AT終了] キャラ集合（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"screen_mini","label":"[AT終了] ミニキャラ（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"voice_yu","label":"[ボイス] ユウ（設定2・3否定）","excludedSettings":[2,3]},{"id":"voice_erina","label":"[ボイス] エリナ（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"voice_rindo","label":"[ボイス] リンドウ（設定2以上）","excludedSettings":[1]},{"id":"voice_shio","label":"[ボイス] シオ「いただきま～す！」（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"medal_246","label":"[枚数] 246OVER（偶数設定濃厚）","excludedSettings":[1,3,5]},{"id":"medal_456","label":"[枚数] 456OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_555","label":"[枚数] 555OVER（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"medal_666","label":"[枚数] 666OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"renda_44","label":"[連打上乗せ] ＋44枚表示（設定4以上）","excludedSettings":[1,2,3]},{"id":"renda_55","label":"[連打上乗せ] ＋55枚表示（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"renda_66","label":"[連打上乗せ] ＋66枚表示（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"yu_timer_6_miss","label":"[演出] ユウタイマー「6」開始→AT非当選（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[AT終了] キャラなし（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_kota","label":"[AT終了] コウタ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"screen_soma","label":"[AT終了] ソーマ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]},{"id":"screen_alisa","label":"[AT終了] アリサ（偶数示唆・弱）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"screen_sakuya","label":"[AT終了] サクヤ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"voice_default","label":"[ボイス] コウタ / アリサ（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"voice_hibari","label":"[ボイス] ヒバリ（偶数示唆・弱）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"voice_sakuya","label":"[ボイス] サクヤ（偶数示唆・強）","weights":[0.7,1.45,0.7,1.45,0.7,1.45]},{"id":"voice_soma","label":"[ボイス] ソーマ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.35,1.45]},{"id":"voice_ren","label":"[ボイス] レン（高設定示唆・強）","weights":[1,1,1.15,1.6,1.8,2]},{"id":"zone_200_450_hit","label":"[ゾーン] 200G / 450G規定ゲーム数AT当選（高設定優遇）","weights":[1,1.05,1.15,1.3,1.45,1.6]}]},"seiya_junikyu":{"id":"seiya_junikyu","name":"L聖闘士星矢 黄金十二宮","shortName":"聖闘士星矢 黄金十二宮","maker":"サンスリー（SANYOグループ）","releaseDate":"2026-11-02","updatedAt":"2026-12-08","notes":"【2026年11月新台・最新解析反映】AT初当り・CZ合算に加え、設定1〜6で8倍差がある「規定周期到達時のAT直撃当選率（一輝非滞在時：0.78%〜6.25%）」を収録。CZ合算は設定5＞6の非単調箇所があるため、AT直撃・AT終了画面・クジラッキートロフィー・カード演出（海の星座）・ED中PUSHランプで判別する。※弱チェリー/スイカ等の単独小役確率は設定差なし（または微差）のため未収録、守護星座選択率の詳細1〜6数値は未公開のため示唆カウントで収録。掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"at_first","label":"AT初当り（Battle of ZODIAC）","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00274574,0.0028082,0.00289352,0.0031027,0.00318776,0.00322061]},{"id":"cz_total","label":"CZ合算（WHO ARE YOU?＋影ノ襲来）","category":"CZ","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00466418,0.00467071,0.00472367,0.00493827,0.00507099,0.00499251]},{"id":"cycle_at_direct","label":"規定周期到達→AT直撃（一輝非滞在）","category":"初当り","denominatorType":"selfTrials","trialLabel":"規定周期到達回数（一輝非滞在）","displayFormat":"percent","probs":[0.0078,0.0156,0.0234,0.0391,0.0391,0.0625]}],"confirmations":[{"id":"trophy_bronze","label":"[トロフィー] クジラッキー・銅（設定2以上）","excludedSettings":[1]},{"id":"trophy_silver","label":"[トロフィー] クジラッキー・銀（設定3以上）","excludedSettings":[1,2]},{"id":"trophy_gold","label":"[トロフィー] クジラッキー・金（設定4以上）","excludedSettings":[1,2,3]},{"id":"trophy_kumanomi","label":"[トロフィー] クジラッキー・クマノミ柄（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"trophy_rainbow","label":"[トロフィー] クジラッキー・虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"screen_marin_shaina","label":"[AT終了] マリン＆シャイナ（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_saori","label":"[AT終了] 沙織（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"card_harisenbon","label":"[カード] ハリセンボン座（設定2以上）","excludedSettings":[1]},{"id":"card_same","label":"[カード] サメ座（設定4以上）","excludedSettings":[1,2,3]},{"id":"card_ebi","label":"[カード] エビ座（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"card_ankou","label":"[カード] アンコウ座（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"ed_lamp_green","label":"[ED] レア役PUSHランプ：緑（設定2以上）","excludedSettings":[1]},{"id":"ed_lamp_red","label":"[ED] レア役PUSHランプ：赤（設定4以上）","excludedSettings":[1,2,3]},{"id":"ed_lamp_rainbow","label":"[ED] レア役PUSHランプ：虹（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_default","label":"[AT終了] 誰もいない（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"screen_3chars","label":"[AT終了] キャラ3人・紫龍/氷河/瞬（奇数示唆）","weights":[1.3,0.8,1.3,0.8,1.3,0.8]},{"id":"screen_4chars","label":"[AT終了] キャラ4人・星矢含む（偶数示唆）","weights":[0.8,1.3,0.8,1.3,0.8,1.3]},{"id":"screen_running","label":"[AT終了] 走る青銅聖闘士達（高設定示唆）","weights":[1,1,1.1,1.35,1.45,1.55]},{"id":"screen_5chars","label":"[AT終了] キャラ5人・一輝含む（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]},{"id":"ed_lamp_white","label":"[ED] レア役PUSHランプ：白（デフォルト）","weights":[1,1,1,1,1,1]},{"id":"ed_lamp_blue","label":"[ED] レア役PUSHランプ：青（奇数示唆）","weights":[1.3,0.8,1.3,0.8,1.3,0.8]},{"id":"ed_lamp_yellow","label":"[ED] レア役PUSHランプ：黄（偶数示唆）","weights":[0.8,1.3,0.8,1.3,0.8,1.3]},{"id":"constellation_high","label":"[加護] 守護星座：一輝 / 紫龍確認（高設定期待度UP）","weights":[1,1.05,1.15,1.35,1.5,1.7]}]},"godzilla_eva2":{"id":"godzilla_eva2","name":"Lパチスロ ゴジラ対エヴァンゲリオン 2","shortName":"ゴジエヴァ2","maker":"ビスティ（フィールズ）","releaseDate":"2026-11-02","updatedAt":"2026-12-08","notes":"【2026年11月新台・最新解析反映】ボーナス初当り・AT初当りに加え、全設定1〜6数値が判明した「スイカ・緑チャンスアイコンからのCZ当選率（21.9%〜31.3%）」と「月蝕変異発動率（1/5333〜1/2399・約2.2倍差）」をすべて補間なしの確定公開値で収録。通常時の小役確率自体（スイカ1/128.0、弱チェリー1/90.0等）は全設定共通のためカウント不要。終了画面（否定2種含む）・獲得枚数OVER表示・ED中ボイスと併せて判別する。※掲載数値は攻略メディア等の二次情報に基づきます。","baseTrials":[{"id":"totalGames","label":"総ゲーム数","shortLabel":"総G"},{"id":"normalGames","label":"通常ゲーム数","shortLabel":"通常G"}],"counters":[{"id":"bonus_first","label":"ボーナス初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00426985,0.00436681,0.00450857,0.00483092,0.00496278,0.00512821]},{"id":"at_first","label":"AT初当り","category":"初当り","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00217155,0.00223964,0.00235018,0.00256148,0.00267237,0.00281294]},{"id":"suika_cz","label":"スイカ・緑アイコン→CZ当選","category":"CZ","denominatorType":"selfTrials","trialLabel":"通常・スイカ/緑アイコン回数","displayFormat":"percent","probs":[0.219,0.234,0.25,0.281,0.297,0.313]},{"id":"gesshoku_heni","label":"月蝕変異 発動","category":"小役","denominatorType":"normalGames","displayFormat":"fraction","probs":[0.00018751,0.00022899,0.00026781,0.00031686,0.00036765,0.00041684]}],"confirmations":[{"id":"screen_mothra","label":"[終了画面] モスラ（設定1・3否定）","excludedSettings":[1,3]},{"id":"screen_xray","label":"[終了画面] Xレイ（設定2・4否定）","excludedSettings":[2,4]},{"id":"screen_rei_bg","label":"[終了画面] レイ背景（設定2以上）","excludedSettings":[1]},{"id":"screen_godzilla_eva","label":"[終了画面] ゴジラ＆初号機（設定4以上）","excludedSettings":[1,2,3]},{"id":"screen_all","label":"[終了画面] 全員集合（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"screen_kaworu","label":"[終了画面] カヲル（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"medal_222","label":"[枚数] 222枚OVER（設定2以上）","excludedSettings":[1]},{"id":"medal_456","label":"[枚数] 456枚OVER（設定4以上）","excludedSettings":[1,2,3]},{"id":"medal_666","label":"[枚数] 666枚OVER（設定6濃厚）","excludedSettings":[1,2,3,4,5]},{"id":"ed_rei","label":"[ED] ボイス：レイ（設定2以上）","excludedSettings":[1]},{"id":"ed_kaji","label":"[ED] ボイス：加持（設定4以上）","excludedSettings":[1,2,3]},{"id":"ed_gendo","label":"[ED] ボイス：ゲンドウ（設定5以上）","excludedSettings":[1,2,3,4]},{"id":"ed_kaworu","label":"[ED] ボイス：カヲル（設定6濃厚）","excludedSettings":[1,2,3,4,5]}],"hints":[{"id":"screen_shinji","label":"[終了画面] シンジ（奇数示唆・基本）","weights":[1.25,0.85,1.25,0.85,1.25,0.85]},{"id":"screen_rei","label":"[終了画面] レイ（偶数示唆）","weights":[0.85,1.25,0.85,1.25,0.85,1.25]},{"id":"screen_mari","label":"[終了画面] マリ（高設定示唆・弱）","weights":[1,1,1.1,1.3,1.4,1.5]},{"id":"screen_asuka","label":"[終了画面] アスカ（高設定示唆・強）","weights":[1,1,1.15,1.6,1.85,2.1]}]}}};
   </script>
   <script>
   /**
@@ -1707,15 +2026,20 @@ body.is-locked .app-shell {
   <script>
   /**
  * スマスロ設定判別Webアプリ メインUIコントローラ
- * - 外部JSON（data/machines.json + data/machines/*.json）による機種切替
- * - 機種別の入力状態を localStorage へ自動永続化
- * - SmasloEngine によるリアルタイム推測・横棒グラフ更新・結果テキストコピー
+ * - 一般公開・収益化基盤（無料版 / Pro版2段階制御、SEO/OGP、キャッシュバスター、FAQ、拡散導線）
+ * - 外部JSON（data/machines.json + data/machines/*.json）およびオフライン埋め込みJSON両対応
+ * - 機種別の入力状態・Pro認証状態を localStorage へ自動永続化
  */
-// ===== テスト公開用 簡易アクセスロック設定 =====
-// 一般公開時は REQUIRE_PASSCODE を false に変更するだけでロックを解除できます
-const REQUIRE_PASSCODE = false;
-const ACCESS_PASSCODE = '2026';
+
+// ===== 公開・Pro認証・収益化設定 =====
+const REQUIRE_PASSCODE = false;              // 入り口の強制ロック（一般公開時は false）
+const ACCESS_PASSCODE = '2026';              // 全体ロック用（REQUIRE_PASSCODE = true 時のみ使用）
+const FORCE_PRO_UNLOCKED = true;            // オフライン自分用ビルド時に build_mobile.js が true へ置換
+const PRO_PASSCODE = '2026';                 // Pro版パスコード（note / BOOTH で購入者へ案内）
+const PRO_GUIDE_URL = '#note-url';           // note攻略記事・BOOTH案内URL（公開時に実URLへ差し替え）
+const DATA_CACHE_VERSION = '20261208';       // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
 const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
+const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
 
 (function () {
   'use strict';
@@ -1728,6 +2052,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
 
   // アプリ状態
   const appState = {
+    indexData: null,
     indexList: [],
     machineCache: {},
     currentMachine: null,
@@ -1735,6 +2060,8 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     priorMode: 'even',
     activeCategory: 'すべて',
     lastResult: null,
+    lastShareText: '',
+    pendingProMachineId: null,
     toastTimer: null
   };
 
@@ -1742,6 +2069,8 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
   const els = {
     machineSelect: document.getElementById('machine-select'),
     priorBtns: Array.from(document.querySelectorAll('.prior-btn')),
+    faqBtn: document.getElementById('faq-btn'),
+    proStatusBtn: document.getElementById('pro-status-btn'),
     resetBtn: document.getElementById('reset-btn'),
     dashboard: document.getElementById('dashboard'),
     dashboardBars: document.getElementById('dashboard-bars'),
@@ -1759,6 +2088,20 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     hintsContainer: document.getElementById('hints-container'),
     machineMeta: document.getElementById('machine-meta'),
     machineNotes: document.getElementById('machine-notes'),
+    monetizationSlot: document.getElementById('monetization-slot'),
+    monetizationLink: document.getElementById('monetization-link'),
+    monetizationUnlockBtn: document.getElementById('monetization-unlock-btn'),
+    dataUpdatedText: document.getElementById('data-updated-text'),
+    proModal: document.getElementById('pro-modal'),
+    proModalDesc: document.getElementById('pro-modal-desc'),
+    proForm: document.getElementById('pro-form'),
+    proPasscodeInput: document.getElementById('pro-passcode-input'),
+    proPasscodeError: document.getElementById('pro-passcode-error'),
+    proGuideLink: document.getElementById('pro-guide-link'),
+    proCancelBtn: document.getElementById('pro-cancel-btn'),
+    faqModal: document.getElementById('faq-modal'),
+    faqCloseX: document.getElementById('faq-close-x'),
+    faqCloseBtn: document.getElementById('faq-close-btn'),
     resetModal: document.getElementById('reset-modal'),
     resetCancelBtn: document.getElementById('reset-cancel-btn'),
     resetConfirmBtn: document.getElementById('reset-confirm-btn'),
@@ -1769,7 +2112,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     passcodeError: document.getElementById('passcode-error')
   };
 
-  /* ===== 簡易パスコードロックゲート ===== */
+  /* ===== 全体アクセスロックゲート（REQUIRE_PASSCODE = true 時のみ） ===== */
   function isPasscodeUnlocked() {
     if (!REQUIRE_PASSCODE) return true;
     try {
@@ -1783,9 +2126,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     if (persist) {
       try {
         localStorage.setItem(STORAGE_UNLOCK_KEY, 'ok:' + ACCESS_PASSCODE);
-      } catch (_) {
-        // ストレージ不可環境でも当セッションは解除
-      }
+      } catch (_) {}
     }
     document.body.classList.remove('is-locked');
     if (els.passcodeOverlay) {
@@ -1831,7 +2172,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
 
     if (els.passcodeInput) {
       els.passcodeInput.addEventListener('input', function () {
-        // 数字以外を除去
         const digits = els.passcodeInput.value.replace(/[^0-9]/g, '').slice(0, 4);
         if (els.passcodeInput.value !== digits) {
           els.passcodeInput.value = digits;
@@ -1848,6 +2188,140 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         els.passcodeInput.focus();
       }, 50);
     }
+  }
+
+  /* ===== 無料版 / Pro版 認証・UI制御 ===== */
+  function isProUnlocked() {
+    if (FORCE_PRO_UNLOCKED) return true;
+    try {
+      const saved = localStorage.getItem(STORAGE_PRO_KEY);
+      return saved === 'true' || saved === 'ok:' + PRO_PASSCODE;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function persistProUnlocked() {
+    try {
+      localStorage.setItem(STORAGE_PRO_KEY, 'ok:' + PRO_PASSCODE);
+    } catch (_) {}
+  }
+
+  function isMachineLocked(entry) {
+    return Boolean(entry && entry.tier === 'pro' && !isProUnlocked());
+  }
+
+  function applyProUiState() {
+    const unlocked = isProUnlocked();
+
+    if (els.proStatusBtn) {
+      els.proStatusBtn.classList.toggle('is-pro', unlocked);
+      els.proStatusBtn.classList.toggle('is-free', !unlocked);
+      els.proStatusBtn.textContent = unlocked ? 'PRO版 認証済' : 'FREE版 / Pro解放';
+    }
+
+    if (els.monetizationSlot) {
+      els.monetizationSlot.classList.toggle('hidden', unlocked);
+    }
+
+    renderMachineSelectOptions();
+  }
+
+  function renderMachineSelectOptions() {
+    if (!els.machineSelect || !appState.indexList.length) return;
+    const currentId = appState.currentMachine ? appState.currentMachine.id : els.machineSelect.value;
+    els.machineSelect.innerHTML = '';
+
+    appState.indexList.forEach(function (m) {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      if (isMachineLocked(m)) {
+        opt.textContent = '🔒 [PRO] ' + m.name;
+      } else {
+        opt.textContent = (m.badge ? '[' + m.badge + '] ' : '') + m.name;
+      }
+      els.machineSelect.appendChild(opt);
+    });
+
+    if (currentId && appState.indexList.some(function (m) { return m.id === currentId; })) {
+      els.machineSelect.value = currentId;
+    }
+  }
+
+  function openProModal(targetEntry) {
+    appState.pendingProMachineId = targetEntry ? targetEntry.id : null;
+
+    if (els.proModalDesc) {
+      if (targetEntry) {
+        els.proModalDesc.textContent =
+          '「' + targetEntry.name + '」はPro版対象機種です。note / BOOTH で公開中のProパスコードを入力すると全5機種が解放され、広告・案内枠も非表示になります。';
+      } else {
+        els.proModalDesc.textContent =
+          'note / BOOTH で公開中のProパスコードを入力すると、全5機種が解放され画面下部の広告・案内枠が非表示になります。';
+      }
+    }
+
+    if (els.proPasscodeInput) {
+      els.proPasscodeInput.value = '';
+      els.proPasscodeInput.classList.remove('is-error');
+    }
+    if (els.proPasscodeError) {
+      els.proPasscodeError.textContent = '';
+      els.proPasscodeError.classList.add('hidden');
+    }
+    if (els.proModal) {
+      els.proModal.classList.remove('hidden');
+      setTimeout(function () {
+        if (els.proPasscodeInput) els.proPasscodeInput.focus();
+      }, 40);
+    }
+  }
+
+  function closeProModal() {
+    appState.pendingProMachineId = null;
+    if (els.proModal) {
+      els.proModal.classList.add('hidden');
+    }
+  }
+
+  function attemptProUnlock() {
+    const value = (els.proPasscodeInput.value || '').trim();
+    if (value === PRO_PASSCODE) {
+      const targetId = appState.pendingProMachineId;
+      persistProUnlocked();
+      applyProUiState();
+      closeProModal();
+      showToast('Pro版を解放しました（全機種利用可能・広告非表示）');
+      if (targetId) {
+        loadMachine(targetId);
+      }
+      return true;
+    }
+    els.proPasscodeInput.classList.add('is-error');
+    els.proPasscodeError.textContent = 'Proパスコードが一致しません。4桁の数字をご確認ください。';
+    els.proPasscodeError.classList.remove('hidden');
+    els.proPasscodeInput.value = '';
+    els.proPasscodeInput.focus();
+    return false;
+  }
+
+  function configureGuideLinks() {
+    const links = [els.monetizationLink, els.proGuideLink].filter(Boolean);
+    const isExternal = /^https?:\/\//i.test(PRO_GUIDE_URL);
+    links.forEach(function (anchor) {
+      anchor.setAttribute('href', PRO_GUIDE_URL);
+      if (isExternal) {
+        anchor.setAttribute('target', '_blank');
+        anchor.setAttribute('rel', 'noopener noreferrer');
+      } else {
+        anchor.removeAttribute('target');
+        anchor.removeAttribute('rel');
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          showToast('note / BOOTH 案内URLは公開設定後に反映されます');
+        });
+      }
+    });
   }
 
   /* ===== ストレージユーティリティ ===== */
@@ -1867,9 +2341,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         priorMode: appState.priorMode
       };
       localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(payload));
-    } catch (_) {
-      // プライベートブラウズ等で保存不可でも動作継続
-    }
+    } catch (_) {}
   }
 
   function createEmptyMachineState(machine) {
@@ -1942,9 +2414,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         STORAGE_STATE_PREFIX + appState.currentMachine.id,
         JSON.stringify(appState.currentState)
       );
-    } catch (_) {
-      // ignore storage quota errors
-    }
+    } catch (_) {}
   }
 
   /* ===== トースト ===== */
@@ -1956,14 +2426,21 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     }
     appState.toastTimer = setTimeout(function () {
       els.toast.classList.add('hidden');
-    }, 2200);
+    }, 2400);
   }
 
-  /* ===== JSON読み込み（オンラインfetch / オフライン埋め込み両対応） ===== */
-  async function fetchJson(url) {
-    const res = await fetch(url, { cache: 'no-cache' });
+  /* ===== JSON読み込み（キャッシュバスター付きオンラインfetch / オフライン埋め込み両対応） ===== */
+  function appendCacheVersion(url, versionTag) {
+    const ver = versionTag || DATA_CACHE_VERSION;
+    const sep = url.indexOf('?') === -1 ? '?' : '&';
+    return url + sep + 'v=' + encodeURIComponent(ver);
+  }
+
+  async function fetchJson(url, versionTag) {
+    const versionedUrl = appendCacheVersion(url, versionTag);
+    const res = await fetch(versionedUrl, { cache: 'no-cache' });
     if (!res.ok) {
-      throw new Error('HTTP ' + res.status + ' (' + url + ')');
+      throw new Error('HTTP ' + res.status + ' (' + versionedUrl + ')');
     }
     return res.json();
   }
@@ -1972,11 +2449,25 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     return window.SMASLO_EMBEDDED_DATA || null;
   }
 
+  function getCacheVersionTag(entry) {
+    const raw = (entry && entry.updatedAt) || (appState.indexData && appState.indexData.updatedAt) || DATA_CACHE_VERSION;
+    return String(raw).replace(/[^0-9A-Za-z]/g, '') || DATA_CACHE_VERSION;
+  }
+
   async function loadMachine(machineId) {
     const entry = appState.indexList.find(function (m) {
       return m.id === machineId;
     });
     if (!entry) return;
+
+    // Pro対象機種が未認証なら元の選択に戻してPro認証モーダルを開く
+    if (isMachineLocked(entry)) {
+      if (appState.currentMachine) {
+        els.machineSelect.value = appState.currentMachine.id;
+      }
+      openProModal(entry);
+      return;
+    }
 
     els.statusMessage.classList.add('hidden');
     try {
@@ -1986,7 +2477,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         if (embedded && embedded.machines && embedded.machines[machineId]) {
           machineData = embedded.machines[machineId];
         } else {
-          machineData = await fetchJson(entry.file);
+          machineData = await fetchJson(entry.file, getCacheVersionTag(entry));
         }
         appState.machineCache[machineId] = machineData;
       }
@@ -2029,7 +2520,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     );
     appState.lastResult = result;
 
-    // 棒グラフ更新
     const rows = els.dashboardBars.querySelectorAll('.bar-row');
     rows.forEach(function (row, idx) {
       const prob = result.probabilities[idx];
@@ -2045,7 +2535,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       val.textContent = isExcluded ? '0.0%' : prob.toFixed(1) + '%';
     });
 
-    // サマリーバッジ更新
     els.topSettingBadge.classList.remove('summary-pill-conflict');
     if (result.conflict) {
       els.topSettingBadge.textContent = '確定条件矛盾';
@@ -2063,7 +2552,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       els.evenOddBadge.textContent = '偶: ' + result.evenOdd.even.toFixed(1) + '%';
     }
 
-    // 警告表示
     if (result.warnings.length > 0) {
       els.warningBanner.textContent = result.warnings.map(function (w) {
         return '⚠ ' + w.message;
@@ -2074,7 +2562,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       els.warningBanner.classList.add('hidden');
     }
 
-    // カウンター側の実戦確率・警告状態も同期
     refreshCounterStatsInPlace(result);
   }
 
@@ -2264,7 +2751,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       mainRow.appendChild(controls);
       card.appendChild(mainRow);
 
-      // 独自試行数入力（selfTrials用）
       if (counter.denominatorType === 'selfTrials') {
         const trialRow = document.createElement('div');
         trialRow.className = 'self-trial-row';
@@ -2306,7 +2792,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
         card.appendChild(trialRow);
       }
 
-      // 全設定1〜6の理論値詳細（折りたたみ）
       const details = document.createElement('details');
       details.className = 'theory-details';
       let tableHtml = '<summary class="theory-summary">設定1〜6の理論値を表示</summary><div class="theory-table">';
@@ -2321,7 +2806,6 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       details.innerHTML = tableHtml;
       card.appendChild(details);
 
-      // 矛盾・分母0警告テキスト領域
       const warnEl = document.createElement('div');
       warnEl.className = 'counter-warn-text js-counter-warn hidden';
       card.appendChild(warnEl);
@@ -2474,11 +2958,16 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     });
   }
 
-  /* ===== 機種メモ描画 ===== */
+  /* ===== 機種メモ＆解析更新日描画 ===== */
   function renderNotes() {
     const machine = appState.currentMachine;
     els.machineMeta.textContent = machine.maker + ' / 導入:' + machine.releaseDate;
     els.machineNotes.textContent = machine.notes || '';
+
+    const updatedAt = machine.updatedAt || (appState.indexData && appState.indexData.updatedAt) || '2026-12-08';
+    if (els.dataUpdatedText) {
+      els.dataUpdatedText.textContent = '解析データ更新日: ' + updatedAt + '（最新解析反映済）';
+    }
   }
 
   function renderAll() {
@@ -2491,7 +2980,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
     updateInferenceAndDashboard();
   }
 
-  /* ===== 結果テキストコピー ===== */
+  /* ===== 結果テキストコピー（URL・ハッシュタグ拡散導線付き） ===== */
   function buildShareText() {
     const m = appState.currentMachine;
     const s = appState.currentState;
@@ -2554,12 +3043,23 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       });
     }
 
+    // 拡散導線（HTTP/HTTPS環境ではURLを自動付与、file://環境ではURL行を省略）
+    lines.push('');
+    const proto = window.location && window.location.protocol;
+    if (proto === 'http:' || proto === 'https:') {
+      lines.push(window.location.origin + window.location.pathname);
+    }
+    lines.push('#スマスロ設定判別');
+
     return lines.join('\n');
   }
 
   async function copyResultToClipboard() {
     const text = buildShareText();
     if (!text) return;
+    appState.lastShareText = text;
+    els.copyResultBtn.dataset.lastCopied = text;
+
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
@@ -2617,6 +3117,75 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       els.toggleDashboardBtn.setAttribute('aria-label', collapsed ? 'グラフを展開する' : 'グラフを折りたたむ');
     });
 
+    // Pro認証モーダル関連
+    if (els.proStatusBtn) {
+      els.proStatusBtn.addEventListener('click', function () {
+        if (isProUnlocked()) {
+          showToast('Pro版 認証済（全5機種解放・広告非表示）');
+        } else {
+          openProModal(null);
+        }
+      });
+    }
+
+    if (els.monetizationUnlockBtn) {
+      els.monetizationUnlockBtn.addEventListener('click', function () {
+        openProModal(null);
+      });
+    }
+
+    if (els.proForm) {
+      els.proForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        attemptProUnlock();
+      });
+    }
+
+    if (els.proPasscodeInput) {
+      els.proPasscodeInput.addEventListener('input', function () {
+        const digits = els.proPasscodeInput.value.replace(/[^0-9]/g, '').slice(0, 4);
+        if (els.proPasscodeInput.value !== digits) {
+          els.proPasscodeInput.value = digits;
+        }
+        if (digits.length > 0) {
+          els.proPasscodeInput.classList.remove('is-error');
+          els.proPasscodeError.classList.add('hidden');
+        }
+        if (digits.length === 4) {
+          attemptProUnlock();
+        }
+      });
+    }
+
+    if (els.proCancelBtn) {
+      els.proCancelBtn.addEventListener('click', closeProModal);
+    }
+
+    if (els.proModal) {
+      els.proModal.addEventListener('click', function (e) {
+        if (e.target === els.proModal) closeProModal();
+      });
+    }
+
+    // 使い方・FAQモーダル関連
+    function openFaqModal() {
+      if (els.faqModal) els.faqModal.classList.remove('hidden');
+    }
+
+    function closeFaqModal() {
+      if (els.faqModal) els.faqModal.classList.add('hidden');
+    }
+
+    if (els.faqBtn) els.faqBtn.addEventListener('click', openFaqModal);
+    if (els.faqCloseX) els.faqCloseX.addEventListener('click', closeFaqModal);
+    if (els.faqCloseBtn) els.faqCloseBtn.addEventListener('click', closeFaqModal);
+    if (els.faqModal) {
+      els.faqModal.addEventListener('click', function (e) {
+        if (e.target === els.faqModal) closeFaqModal();
+      });
+    }
+
+    // リセットモーダル関連
     els.resetBtn.addEventListener('click', function () {
       els.resetModal.classList.remove('hidden');
     });
@@ -2645,6 +3214,7 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
   /* ===== アプリ起動 ===== */
   async function init() {
     setupPasscodeGate();
+    configureGuideLinks();
     initDashboardBars();
     bindGlobalEvents();
 
@@ -2660,32 +3230,33 @@ const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
       const embedded = getEmbeddedData();
       const indexData = embedded && embedded.index
         ? embedded.index
-        : await fetchJson('data/machines.json');
+        : await fetchJson('data/machines.json', DATA_CACHE_VERSION);
+      appState.indexData = indexData;
       appState.indexList = indexData.machines || [];
-      els.machineSelect.innerHTML = '';
-
-      appState.indexList.forEach(function (m) {
-        const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = (m.badge ? '[' + m.badge + '] ' : '') + m.name;
-        els.machineSelect.appendChild(opt);
-      });
 
       if (appState.indexList.length === 0) {
         throw new Error('機種一覧が空です');
       }
 
-      const initialId = appState.indexList.some(function (m) {
+      applyProUiState();
+
+      // 前回選択機種が利用可能（無料またはPro認証済）なら復元、ロック中なら先頭の無料機種へフォールバック
+      const savedEntry = appState.indexList.find(function (m) {
         return m.id === prefs.lastMachineId;
-      })
-        ? prefs.lastMachineId
-        : appState.indexList[0].id;
+      });
+      const firstAccessible = appState.indexList.find(function (m) {
+        return !isMachineLocked(m);
+      }) || appState.indexList[0];
+
+      const initialId = (savedEntry && !isMachineLocked(savedEntry))
+        ? savedEntry.id
+        : firstAccessible.id;
 
       await loadMachine(initialId);
     } catch (err) {
       els.statusMessage.textContent =
         '初期化エラー: ' + err.message +
-        '（ローカルHTTPサーバー経由でアクセスしてください）';
+        '（ローカルHTTPサーバー経由、またはオフライン単一HTML版でアクセスしてください）';
       els.statusMessage.classList.remove('hidden');
     }
   }
