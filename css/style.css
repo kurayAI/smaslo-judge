@@ -344,8 +344,8 @@ body.is-locked .app-shell {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 5px 8px;
   border-radius: var(--radius-sm);
   background: rgba(56, 189, 248, 0.08);
   border: 1px solid rgba(56, 189, 248, 0.25);
@@ -361,8 +361,22 @@ body.is-locked .app-shell {
   min-width: 0;
 }
 
+.reference-bar-links {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
 .reference-bar-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
   color: #7dd3fc;
+  font-size: 11px;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
@@ -371,8 +385,128 @@ body.is-locked .app-shell {
 
 .reference-bar-link:hover,
 .reference-bar-link:active {
-  text-decoration: underline;
-  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.28);
+  color: #e0f2fe;
+}
+
+.reference-bar-link-official {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.reference-bar-link-official:hover,
+.reference-bar-link-official:active {
+  background: rgba(16, 185, 129, 0.28);
+  color: #d1fae5;
+}
+
+/* ===== 2タブ切替（設定判別 / 有益情報メモ） ===== */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.mode-tab {
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mode-tab.active {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(56, 189, 248, 0.22));
+  border-color: var(--accent-cyan);
+  color: #e0f2fe;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.18);
+}
+
+.view-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ===== 有益情報メモパネル ===== */
+.useful-notes-machine {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+.useful-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.useful-note-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.useful-note-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.useful-note-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.useful-note-tag.tag-dev {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.useful-note-tag.tag-warn {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+}
+
+.useful-note-tag.tag-reset {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fde68a;
+}
+
+.useful-note-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.useful-note-body {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
 }
 
 .control-prior {

@@ -1,0 +1,152 @@
+{
+  "id": "mh_sunbreak",
+  "name": "スマスロ モンスターハンターライズ：サンブレイク",
+  "shortName": "モンハンSB",
+  "maker": "アデリオン（エンターライズ）",
+  "releaseDate": "2026-10-05",
+  "updatedAt": "2026-12-08",
+  "referenceSiteName": "ちょんぼりすた",
+  "referenceUrl": "https://chonborista.com/slot/enta-slot/264514/",
+  "officialSiteName": "エンターライズ公式",
+  "officialUrl": "https://www.enterrise.co.jp/slot/mhrsb/",
+  "notes": "AT初当り確率（1/349.9〜1/242.3）・ブレイクゾーン確率（1/111.4〜1/95.8）・アイルー福引確率（1/2290.1〜1/976.4・2倍以上差）の3指標を数値判別の軸とする。AT終了画面（否定2種・確定3種含む）とエンタトロフィー全5色で設定を絞り込む。※猛焔一閃（AT直撃：設定1約1/16281.7〜設定6約1/4263.1）は設定2〜5の詳細数値が未公開のため推測値を入れず示唆カウントで収録。掲載数値は攻略メディア等の二次情報に基づきます。",
+  "usefulNotes": [
+    {
+      "tag": "押し引き基準",
+      "title": "AT初当り1/290切り＆アイルー福引の複数回確認が軸",
+      "body": "ブレイクゾーンは軽めで荒れやすいため単体での過信は禁物。設定1と6で2.3倍以上の差がある「アイルー福引（1/2290→1/976）」と、AT初当り1/290以下（設定4以上ライン）の推移を主軸に押し引きを判断します。"
+    },
+    {
+      "tag": "注意点",
+      "title": "AT終了画面の「設定2否定 / 3否定」の見間違いに注意",
+      "body": "『フィオレーネ＆ロンディーネ』は設定2否定、『ジェイ＆アルロー＆ガレアス』は設定3否定（同時に奇数示唆系と混同しやすい）。終了画面はタップ前に外部攻略ページで構図を確認するのが確実です。"
+    },
+    {
+      "tag": "開発・公式",
+      "title": "猛焔一閃（AT直撃）は1回でも強い高設定要素",
+      "body": "通常時からのAT直撃（猛焔一閃）は設定1約1/16281に対し設定6約1/4263と約3.8倍の特大設定差。確認できた時点で示唆カウントを＋1し、初当り・終了画面と合わせて続行判断材料にします。"
+    },
+    {
+      "tag": "注意点",
+      "title": "エンタトロフィーはAT終了画面の左下を必ず確認",
+      "body": "銅（2以上）・銀（3以上）・金（4以上）・紅葉柄（5以上）・虹（6濃厚）のエンタトロフィーはAT終了画面の左下に出現します。連打で画面を飛ばさないようAT終了時は一呼吸置くのがおすすめです。"
+    }
+  ],
+  "baseTrials": [
+    {
+      "id": "totalGames",
+      "label": "総ゲーム数",
+      "shortLabel": "総G"
+    },
+    {
+      "id": "normalGames",
+      "label": "通常ゲーム数",
+      "shortLabel": "通常G"
+    }
+  ],
+  "counters": [
+    {
+      "id": "at_first",
+      "label": "AT初当り",
+      "category": "初当り",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00285796, 0.00296736, 0.00312695, 0.00352609, 0.00378788, 0.00412712]
+    },
+    {
+      "id": "break_zone",
+      "label": "CZ：ブレイクゾーン",
+      "category": "CZ",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00897666, 0.00919118, 0.00946970, 0.01007049, 0.01028807, 0.01043841]
+    },
+    {
+      "id": "airou_fukubiki",
+      "label": "CZ：アイルー福引（設定差大）",
+      "category": "CZ",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "probs": [0.00043666, 0.00047838, 0.00054912, 0.00067912, 0.00082014, 0.00102417]
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "screen_not2",
+      "label": "[AT終了] フィオレーネ＆ロンディーネ（設定2否定）",
+      "excludedSettings": [2]
+    },
+    {
+      "id": "screen_not3",
+      "label": "[AT終了] ジェイ＆アルロー＆ガレアス（設定3否定）",
+      "excludedSettings": [3]
+    },
+    {
+      "id": "screen_hinoe_minoto",
+      "label": "[AT終了] ヒノエ＆ミノト（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "screen_all",
+      "label": "[AT終了] 全員集合（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "screen_entalion",
+      "label": "[AT終了] エンタライオン（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "trophy_bronze",
+      "label": "[トロフィー] エンタ・銅（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "trophy_silver",
+      "label": "[トロフィー] エンタ・銀（設定3以上）",
+      "excludedSettings": [1, 2]
+    },
+    {
+      "id": "trophy_gold",
+      "label": "[トロフィー] エンタ・金（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "trophy_momiji",
+      "label": "[トロフィー] エンタ・紅葉柄（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "trophy_rainbow",
+      "label": "[トロフィー] エンタ・虹（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    }
+  ],
+  "hints": [
+    {
+      "id": "screen_odd",
+      "label": "[AT終了] ジェイ / アルロー / ガレアス単体（奇数示唆）",
+      "weights": [1.3, 0.8, 1.3, 0.8, 1.3, 0.8]
+    },
+    {
+      "id": "screen_even",
+      "label": "[AT終了] ロンディーネ / ルーチカ（偶数示唆）",
+      "weights": [0.8, 1.3, 0.8, 1.3, 0.8, 1.3]
+    },
+    {
+      "id": "screen_high_weak",
+      "label": "[AT終了] フィオレーネ＆オトモアイルー（高設定示唆・弱）",
+      "weights": [1.0, 1.0, 1.1, 1.3, 1.35, 1.45]
+    },
+    {
+      "id": "screen_high_strong",
+      "label": "[AT終了] チッチェ＆オトモアイルー＆ガルク（高設定示唆・強）",
+      "weights": [1.0, 1.0, 1.15, 1.6, 1.85, 2.1]
+    },
+    {
+      "id": "mouen_issen",
+      "label": "[直撃] 猛焔一閃・AT直撃確認（設定1・6で約3.8倍差）",
+      "weights": [0.7, 0.85, 1.0, 1.5, 2.0, 2.6]
+    }
+  ]
+}

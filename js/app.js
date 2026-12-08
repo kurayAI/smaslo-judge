@@ -11,7 +11,7 @@ const ACCESS_PASSCODE = '2026';              // 全体ロック用（REQUIRE_PAS
 const FORCE_PRO_UNLOCKED = false;            // オフライン自分用ビルド時に build_mobile.js が true へ置換
 const PRO_PASSCODE = '2026';                 // Pro版パスコード（note / BOOTH で購入者へ案内）
 const PRO_GUIDE_URL = '#note-url';           // note攻略記事・BOOTH案内URL（公開時に実URLへ差し替え）
-const DATA_CACHE_VERSION = '20261208-3';     // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
+const DATA_CACHE_VERSION = '20261208-6';     // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
 const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
 const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
 
@@ -32,6 +32,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     currentMachine: null,
     currentState: null,
     priorMode: 'even',
+    activeMode: 'judge',
     activeCategory: 'すべて',
     lastResult: null,
     lastShareText: '',
@@ -44,6 +45,14 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     machineSelect: document.getElementById('machine-select'),
     referenceBar: document.getElementById('reference-bar'),
     referenceLink: document.getElementById('reference-link'),
+    officialLink: document.getElementById('official-link'),
+    modeTabs: Array.from(document.querySelectorAll('.mode-tab')),
+    priorControls: document.getElementById('prior-controls'),
+    judgeView: document.getElementById('judge-view'),
+    usefulNotesView: document.getElementById('useful-notes-view'),
+    usefulNotesUpdated: document.getElementById('useful-notes-updated'),
+    usefulNotesMachine: document.getElementById('useful-notes-machine'),
+    usefulNotesList: document.getElementById('useful-notes-list'),
     priorBtns: Array.from(document.querySelectorAll('.prior-btn')),
     faqBtn: document.getElementById('faq-btn'),
     proStatusBtn: document.getElementById('pro-status-btn'),
@@ -230,10 +239,10 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     if (els.proModalDesc) {
       if (targetEntry) {
         els.proModalDesc.textContent =
-          '「' + targetEntry.name + '」はPro版対象機種です。note / BOOTH で公開中のProパスコードを入力すると全6機種が解放され、広告・案内枠も非表示になります。';
+          '「' + targetEntry.name + '」はPro版対象機種です。note / BOOTH で公開中のProパスコードを入力すると全8機種（設定判別＋有益情報メモ）が解放され、広告・案内枠も非表示になります。';
       } else {
         els.proModalDesc.textContent =
-          'note / BOOTH で公開中のProパスコードを入力すると、全6機種が解放され画面下部の広告・案内枠が非表示になります。';
+          'note / BOOTH で公開中のProパスコードを入力すると、全8機種（設定判別＋有益情報メモ）が解放され画面下部の広告・案内枠が非表示になります。';
       }
     }
 
@@ -933,21 +942,96 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     });
   }
 
-  /* ===== 機種メモ＆外部参照リンク＆解析更新日描画 ===== */
+  /* ===== 機種メモ＆外部参照リンク（攻略＋公式）＆有益情報メモ描画 ===== */
   function renderReferenceLink() {
     if (!els.referenceBar || !els.referenceLink) return;
     const machine = appState.currentMachine;
-    const url = machine && machine.referenceUrl;
-    const siteName = (machine && machine.referenceSiteName) || '攻略サイト';
-    if (url && /^https?:\/\//i.test(url)) {
-      els.referenceLink.setAttribute('href', url);
+    const refUrl = machine && machine.referenceUrl;
+    const refSite = (machine && machine.referenceSiteName) || '攻略サイト';
+    const offUrl = machine && machine.officialUrl;
+    const offSite = (machine && machine.officialSiteName) || '公式';
+
+    const hasRef = Boolean(refUrl && /^https?:\/\//i.test(refUrl));
+    const hasOff = Boolean(offUrl && /^https?:\/\//i.test(offUrl));
+
+    if (hasRef) {
+      els.referenceLink.setAttribute('href', refUrl);
       els.referenceLink.setAttribute('target', '_blank');
       els.referenceLink.setAttribute('rel', 'noopener noreferrer');
-      els.referenceLink.textContent = siteName + ' で見る ↗';
-      els.referenceBar.classList.remove('hidden');
+      els.referenceLink.textContent = refSite + ' ↗';
+      els.referenceLink.classList.remove('hidden');
     } else {
-      els.referenceBar.classList.add('hidden');
+      els.referenceLink.classList.add('hidden');
     }
+
+    if (els.officialLink) {
+      if (hasOff) {
+        els.officialLink.setAttribute('href', offUrl);
+        els.officialLink.setAttribute('target', '_blank');
+        els.officialLink.setAttribute('rel', 'noopener noreferrer');
+        els.officialLink.textContent = offSite + ' ↗';
+        els.officialLink.classList.remove('hidden');
+      } else {
+        els.officialLink.classList.add('hidden');
+      }
+    }
+
+    els.referenceBar.classList.toggle('hidden', !hasRef && !hasOff);
+  }
+
+  function getUsefulTagClass(tag) {
+    const t = String(tag || '');
+    if (t.indexOf('開発') !== -1 || t.indexOf('公式') !== -1) return 'tag-dev';
+    if (t.indexOf('注意') !== -1) return 'tag-warn';
+    if (t.indexOf('朝イチ') !== -1 || t.indexOf('リセット') !== -1) return 'tag-reset';
+    return '';
+  }
+
+  function renderUsefulNotes() {
+    if (!els.usefulNotesList) return;
+    const machine = appState.currentMachine;
+    const updatedAt = (machine && machine.updatedAt) || (appState.indexData && appState.indexData.updatedAt) || '2026-12-08';
+
+    if (els.usefulNotesUpdated) {
+      els.usefulNotesUpdated.textContent = '最終更新: ' + updatedAt;
+    }
+    if (els.usefulNotesMachine) {
+      els.usefulNotesMachine.textContent = machine ? machine.name + '（' + machine.maker + '）' : '';
+    }
+
+    els.usefulNotesList.innerHTML = '';
+    const notes = (machine && Array.isArray(machine.usefulNotes)) ? machine.usefulNotes : [];
+    if (notes.length === 0) {
+      els.usefulNotesList.innerHTML =
+        '<div class="useful-note-card"><p class="useful-note-body">この機種の有益情報メモは準備中です。</p></div>';
+      return;
+    }
+
+    notes.forEach(function (item) {
+      const card = document.createElement('article');
+      card.className = 'useful-note-card';
+      const tagClass = getUsefulTagClass(item.tag);
+      card.innerHTML =
+        '<div class="useful-note-head">' +
+          '<span class="useful-note-tag ' + tagClass + '">' + escapeHtml(item.tag || 'メモ') + '</span>' +
+          '<h3 class="useful-note-title">' + escapeHtml(item.title || '') + '</h3>' +
+        '</div>' +
+        '<p class="useful-note-body">' + escapeHtml(item.body || '') + '</p>';
+      els.usefulNotesList.appendChild(card);
+    });
+  }
+
+  function applyActiveMode() {
+    const isNotes = appState.activeMode === 'notes';
+    els.modeTabs.forEach(function (tab) {
+      const active = tab.dataset.mode === appState.activeMode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    if (els.priorControls) els.priorControls.classList.toggle('hidden', isNotes);
+    if (els.dashboard) els.dashboard.classList.toggle('hidden', isNotes);
+    if (els.judgeView) els.judgeView.classList.toggle('hidden', isNotes);
+    if (els.usefulNotesView) els.usefulNotesView.classList.toggle('hidden', !isNotes);
   }
 
   function renderNotes() {
@@ -955,6 +1039,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     els.machineMeta.textContent = machine.maker + ' / 導入:' + machine.releaseDate;
     els.machineNotes.textContent = machine.notes || '';
     renderReferenceLink();
+    renderUsefulNotes();
 
     const updatedAt = machine.updatedAt || (appState.indexData && appState.indexData.updatedAt) || '2026-12-08';
     if (els.dataUpdatedText) {
@@ -1087,6 +1172,15 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
       loadMachine(els.machineSelect.value);
     });
 
+    els.modeTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        const nextMode = tab.dataset.mode;
+        if (nextMode !== 'judge' && nextMode !== 'notes') return;
+        appState.activeMode = nextMode;
+        applyActiveMode();
+      });
+    });
+
     els.priorBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         const mode = btn.dataset.prior;
@@ -1113,7 +1207,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     if (els.proStatusBtn) {
       els.proStatusBtn.addEventListener('click', function () {
         if (isProUnlocked()) {
-          showToast('Pro版 認証済（全6機種解放・広告非表示）');
+          showToast('Pro版 認証済（全8機種解放・広告非表示）');
         } else {
           openProModal(null);
         }
@@ -1209,6 +1303,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     configureGuideLinks();
     initDashboardBars();
     bindGlobalEvents();
+    applyActiveMode();
 
     const prefs = loadPrefs();
     if (prefs.priorMode && Engine.PRIOR_PRESETS[prefs.priorMode]) {

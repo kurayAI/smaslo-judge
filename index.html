@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b0f17">
-  <title>スマスロ設定判別ツール｜カバネリ海門・SAO2・東京喰種・ゴッドイーター・聖闘士星矢・ゴジエヴァ2 リアルタイム推測カウンター</title>
-  <meta name="description" content="ホール実戦中のスマホ片手操作に特化したスマスロ設定判別・小役カウンター。カバネリ海門決戦・SAO2・L 東京喰種・ゴッドイーター リザレクション・L聖闘士星矢 黄金十二宮・ゴジエヴァ2の最新解析値によるリアルタイムベイズ設定推測に対応。">
+  <title>スマスロ設定判別ツール｜全8機種対応（カバネリ海門・SAO2・東京喰種・ゴッドイーター・聖闘士星矢・ゴジエヴァ2・獣王・モンハンSB）</title>
+  <meta name="description" content="ホール実戦中のスマホ片手操作に特化した全8機種対応スマスロ設定判別ツール＆有益情報メモ。カバネリ海門・SAO2・東京喰種・ゴッドイーター（無料4機種）＋聖闘士星矢・ゴジエヴァ2・スマスロ獣王・モンハンSB（Pro4機種）の最新解析・公式開発ボイス対応。">
 
   <!-- OGP / SNSシェア設定 -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="スマスロ設定判別ツール">
-  <meta property="og:title" content="スマスロ設定判別ツール｜カバネリ海門・SAO2・東京喰種・ゴッドイーター・聖闘士星矢・ゴジエヴァ2">
-  <meta property="og:description" content="片手操作でサクサク入力＆リアルタイム設定推測。確定系0%マスク・示唆カウント・機種別自動保存に対応したスマスロ設定判別Webアプリ。">
+  <meta property="og:title" content="スマスロ設定判別ツール｜全8機種対応・リアルタイム推測＆有益情報メモ">
+  <meta property="og:description" content="片手操作でサクサク入力＆リアルタイム設定推測＋開発ボイス・朝イチ挙動・押し引き基準をまとめた有益情報メモ搭載。無料4機種・全8機種対応。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="スマスロ設定判別ツール｜最新解析リアルタイム推測カウンター">
-  <meta name="twitter:description" content="カバネリ海門・SAO2・東京喰種・ゴッドイーター・聖闘士星矢・ゴジエヴァ2対応。ホール実戦中の片手入力に特化したベイズ設定推測ツール。">
+  <meta name="twitter:title" content="スマスロ設定判別ツール｜全8機種リアルタイム推測＆有益情報メモ">
+  <meta name="twitter:description" content="カバネリ海門・SAO2・東京喰種・ゴッドイーター・聖闘士星矢・ゴジエヴァ2・獣王・モンハンSB対応。開発ボイス＆押し引きメモ搭載。">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -73,11 +73,19 @@
         </div>
 
         <div id="reference-bar" class="reference-bar hidden">
-          <span class="reference-bar-label">🔍 終了画面・演出画像の確認（外部サイト）：</span>
-          <a id="reference-link" class="reference-bar-link" href="#" target="_blank" rel="noopener noreferrer">解析サイトで見る ↗</a>
+          <span class="reference-bar-label">🔍 終了画面・公式</span>
+          <div class="reference-bar-links">
+            <a id="reference-link" class="reference-bar-link" href="#" target="_blank" rel="noopener noreferrer">解析サイト ↗</a>
+            <a id="official-link" class="reference-bar-link reference-bar-link-official hidden" href="#" target="_blank" rel="noopener noreferrer">公式 ↗</a>
+          </div>
         </div>
 
-        <div class="control-group control-prior" role="group" aria-label="事前確率モード">
+        <div id="mode-tabs" class="mode-tabs" role="tablist" aria-label="表示モード切替">
+          <button type="button" class="mode-tab active" data-mode="judge" role="tab" aria-selected="true">📊 設定判別</button>
+          <button type="button" class="mode-tab" data-mode="notes" role="tab" aria-selected="false">💡 有益情報メモ</button>
+        </div>
+
+        <div id="prior-controls" class="control-group control-prior" role="group" aria-label="事前確率モード">
           <button type="button" class="prior-btn active" data-prior="even">均等</button>
           <button type="button" class="prior-btn" data-prior="normal">通常日</button>
           <button type="button" class="prior-btn" data-prior="event">特定日</button>
@@ -115,6 +123,8 @@
       <!-- ローディング / エラー表示 -->
       <div id="status-message" class="status-message hidden" role="status"></div>
 
+      <!-- タブ1：設定判別ビュー -->
+      <div id="judge-view" class="view-group">
       <!-- 回転数入力セクション -->
       <section class="panel" id="trials-section" aria-labelledby="trials-heading">
         <div class="panel-header">
@@ -172,13 +182,26 @@
           ※本ツールの推測値は入力データに基づく統計的目安（二項分布ベイズ推定）であり、設定や収支を保証するものではありません。示唆系の倍率はモデル上の重み付け値です。
         </p>
       </section>
+      </div>
+
+      <!-- タブ2：有益情報メモビュー -->
+      <section id="useful-notes-view" class="panel useful-notes-view hidden" aria-labelledby="useful-notes-heading">
+        <div class="panel-header">
+          <h2 id="useful-notes-heading" class="panel-title">💡 実戦・有益情報メモ</h2>
+          <span id="useful-notes-updated" class="panel-sub">更新: -</span>
+        </div>
+        <p id="useful-notes-machine" class="useful-notes-machine"></p>
+        <div id="useful-notes-list" class="useful-notes-list">
+          <!-- JSで機種ごとの有益情報カードを描画 -->
+        </div>
+      </section>
 
       <!-- 収益化・note攻略記事導線スロット（Pro認証時は自動非表示） -->
       <div id="monetization-slot" class="monetization-slot" aria-label="攻略記事・Pro版案内">
         <div class="monetization-inner">
           <span class="monetization-label">NOTE 攻略ガイド / PRO版案内</span>
-          <p class="monetization-title">【実戦攻略】SAO2・カバネリ海門・東京喰種の押し引き基準＆Pro版パスコードはこちら（note）</p>
-          <p class="monetization-desc">Pro版を解放するとゴッドイーター・L聖闘士星矢・ゴジエヴァ2を含む全6機種が利用可能になり、この案内枠も非表示になります。</p>
+          <p class="monetization-title">【実戦攻略】無料4機種の押し引き基準＆全8機種解放Proパスコードはこちら（note）</p>
+          <p class="monetization-desc">Pro版を解放するとL聖闘士星矢・ゴジエヴァ2・スマスロ獣王・モンハンSBを含む全8機種（設定判別＋有益情報メモ）が利用可能になり、この案内枠も非表示になります。</p>
           <div class="monetization-actions">
             <a id="monetization-link" class="btn-monetization-cta" href="#note-url">攻略記事＆Proパスコードを見る →</a>
             <button type="button" id="monetization-unlock-btn" class="btn-monetization-sub">パスコードをお持ちの方</button>
@@ -202,7 +225,7 @@
       </div>
       <h3 id="pro-modal-title" class="modal-title">Pro版パスコード認証</h3>
       <p id="pro-modal-desc" class="modal-desc">
-        note / BOOTH で公開中のProパスコードを入力すると、全6機種が解放され画面下部の広告・案内枠が非表示になります。
+        note / BOOTH で公開中のProパスコードを入力すると、全8機種（設定判別＋有益情報メモ）が解放され画面下部の広告・案内枠が非表示になります。
       </p>
       <form id="pro-form" class="passcode-form" autocomplete="off" novalidate>
         <label for="pro-passcode-input" class="sr-only">Proパスコード（4桁）</label>

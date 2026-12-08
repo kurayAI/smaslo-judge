@@ -104,9 +104,18 @@
     const confirmations = safeState.confirmations || {};
     const hints = safeState.hints || {};
 
-    // 1. 確定・否定系による設定除外マスクを作成
+    // 1. 機種固有の非搭載設定（例：設定3不採用）＋確定・否定系による設定除外マスクを作成
     const excluded = [false, false, false, false, false, false];
     let activeConfirmationsCount = 0;
+
+    if (machine && Array.isArray(machine.disabledSettings)) {
+      for (let d = 0; d < machine.disabledSettings.length; d++) {
+        const ds = machine.disabledSettings[d];
+        if (ds >= 1 && ds <= NUM_SETTINGS) {
+          excluded[ds - 1] = true;
+        }
+      }
+    }
 
     if (machine && Array.isArray(machine.confirmations)) {
       for (let i = 0; i < machine.confirmations.length; i++) {
