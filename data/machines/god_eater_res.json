@@ -36,12 +36,16 @@
     {
       "id": "totalGames",
       "label": "総ゲーム数",
-      "shortLabel": "総G"
+      "shortLabel": "総G",
+      "scope": "全状態（AT/CZ中含む）",
+      "scopeType": "all"
     },
     {
       "id": "normalGames",
       "label": "通常ゲーム数",
-      "shortLabel": "通常G"
+      "shortLabel": "通常G",
+      "scope": "通常時のみ（AT中除く）",
+      "scopeType": "normal"
     }
   ],
   "counters": [
@@ -51,6 +55,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00284172, 0.00290276, 0.00302939, 0.00315457, 0.00330907, 0.00344471]
     },
     {
@@ -59,6 +65,8 @@
       "category": "CZ",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00255102, 0.00264340, 0.00278474, 0.00291206, 0.00308356, 0.00321957]
     },
     {
@@ -68,6 +76,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "通常・強チェリー回数",
       "displayFormat": "percent",
+      "scope": "通常時のみ（高確除く）",
+      "scopeType": "normal",
       "probs": [0.004, 0.012, 0.024, 0.043, 0.051, 0.059]
     },
     {
@@ -77,6 +87,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "通常・弱チェ/スイカ回数",
       "displayFormat": "percent",
+      "scope": "通常時のみ（高確除く）",
+      "scopeType": "normal",
       "probs": [0.002, 0.004, 0.006, 0.008, 0.010, 0.012]
     },
     {
@@ -86,6 +98,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "通常・チャンス目回数",
       "displayFormat": "percent",
+      "scope": "通常時のみ（高確除く）",
+      "scopeType": "normal",
       "probs": [0.158, 0.172, 0.191, 0.211, 0.234, 0.249]
     }
   ],

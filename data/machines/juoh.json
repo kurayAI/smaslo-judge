@@ -37,12 +37,16 @@
     {
       "id": "totalGames",
       "label": "総ゲーム数",
-      "shortLabel": "総G"
+      "shortLabel": "総G",
+      "scope": "全状態（SC/ボナ中含む）",
+      "scopeType": "all"
     },
     {
       "id": "normalGames",
-      "label": "通常ゲーム数（潜伏29G除く）",
-      "shortLabel": "通常G"
+      "label": "通常ゲーム数",
+      "shortLabel": "通常G",
+      "scope": "通常時のみ（SC終了後潜伏29G除く）",
+      "scopeType": "normal"
     }
   ],
   "counters": [
@@ -52,6 +56,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ（潜伏29G除く）",
+      "scopeType": "normal",
       "probs": [0.00306279, 0.00310945, 0.00310945, 0.00338066, 0.00347705, 0.00357526]
     },
     {
@@ -61,6 +67,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "非高確・チャンス目回数",
       "displayFormat": "percent",
+      "scope": "通常時・非高確のみ",
+      "scopeType": "normal",
       "probs": [0.008, 0.008, 0.008, 0.023, 0.027, 0.031]
     },
     {
@@ -70,6 +78,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "BIG中マングース出現回数",
       "displayFormat": "percent",
+      "scope": "ボーナス中のみ（BIG中）",
+      "scopeType": "bonus",
       "probs": [0.60, 0.40, 0.60, 0.40, 0.60, 0.50]
     }
   ],

@@ -36,12 +36,16 @@
     {
       "id": "totalGames",
       "label": "総ゲーム数",
-      "shortLabel": "総G"
+      "shortLabel": "総G",
+      "scope": "全状態（AT/CZ中含む）",
+      "scopeType": "all"
     },
     {
       "id": "normalGames",
       "label": "通常ゲーム数",
-      "shortLabel": "通常G"
+      "shortLabel": "通常G",
+      "scope": "通常時のみ（AT中除く）",
+      "scopeType": "normal"
     }
   ],
   "counters": [
@@ -51,6 +55,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00258933, 0.00274499, 0.00271665, 0.00305998, 0.00293600, 0.00370920]
     },
     {
@@ -59,6 +65,8 @@
       "category": "CZ",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00419463, 0.00430478, 0.00429738, 0.00456830, 0.00444050, 0.00521648]
     },
     {
@@ -67,6 +75,8 @@
       "category": "CZ",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00004956, 0.00005689, 0.00005686, 0.00007255, 0.00008727, 0.00014130]
     },
     {
@@ -76,6 +86,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "通常・強チャンス目（A/B合算）回数",
       "displayFormat": "percent",
+      "scope": "通常時のみ（強チャンス目A/B）",
+      "scopeType": "normal",
       "probs": [0.004, 0.008, 0.008, 0.016, 0.023, 0.051]
     },
     {
@@ -84,6 +96,8 @@
       "category": "小役",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00094607, 0.00100705, 0.00106815, 0.00112918, 0.00119019, 0.00125125]
     },
     {
@@ -93,6 +107,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "低確スイカ成立回数",
       "displayFormat": "percent",
+      "scope": "通常時・低確滞在のみ",
+      "scopeType": "normal",
       "probs": [0.402, 0.445, 0.410, 0.484, 0.422, 0.551]
     },
     {
@@ -102,6 +118,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "低確・強チェリー回数",
       "displayFormat": "percent",
+      "scope": "通常時・低確滞在のみ",
+      "scopeType": "normal",
       "probs": [0.200, 0.210, 0.200, 0.250, 0.200, 0.330]
     },
     {
@@ -111,6 +129,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "高確・強チェリー回数",
       "displayFormat": "percent",
+      "scope": "通常時・高確滞在のみ",
+      "scopeType": "normal",
       "probs": [0.500, 0.510, 0.520, 0.550, 0.580, 0.600]
     }
   ],

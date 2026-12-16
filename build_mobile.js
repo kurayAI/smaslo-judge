@@ -62,11 +62,16 @@ function build() {
     });
   }
 
+  const changelogJson = fs.existsSync(path.join(ROOT, 'data/changelog.json'))
+    ? JSON.parse(readUtf8('data/changelog.json'))
+    : null;
+
   const embeddedPayload = {
     builtAt: new Date().toISOString(),
     offlineMode: true,
     index: machinesIndex,
-    machines: machinesMap
+    machines: machinesMap,
+    changelog: changelogJson
   };
 
   let html = indexHtml;

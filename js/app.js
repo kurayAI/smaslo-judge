@@ -11,7 +11,7 @@ const ACCESS_PASSCODE = '2026';              // 全体ロック用（REQUIRE_PAS
 const FORCE_PRO_UNLOCKED = false;            // オフライン自分用ビルド時に build_mobile.js が true へ置換
 const PRO_PASSCODE = '2026';                 // Pro版パスコード（note / BOOTH で購入者へ案内）
 const PRO_GUIDE_URL = '#note-url';           // note攻略記事・BOOTH案内URL（公開時に実URLへ差し替え）
-const DATA_CACHE_VERSION = '20261208-6';     // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
+const DATA_CACHE_VERSION = '20261216-2';     // JSONキャッシュ回避クエリ用バージョン（更新時に変更）
 const STORAGE_UNLOCK_KEY = 'smaslo_judge_v1_unlocked';
 const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
 
@@ -28,6 +28,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
   const appState = {
     indexData: null,
     indexList: [],
+    changelogData: null,
     machineCache: {},
     currentMachine: null,
     currentState: null,
@@ -53,6 +54,12 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     usefulNotesUpdated: document.getElementById('useful-notes-updated'),
     usefulNotesMachine: document.getElementById('useful-notes-machine'),
     usefulNotesList: document.getElementById('useful-notes-list'),
+    changelogView: document.getElementById('changelog-view'),
+    changelogVersionBadge: document.getElementById('changelog-version-badge'),
+    changelogReleases: document.getElementById('changelog-releases'),
+    changelogStatusList: document.getElementById('changelog-status-list'),
+    changelogDevMemos: document.getElementById('changelog-dev-memos'),
+    footerChangelogBtn: document.getElementById('footer-changelog-btn'),
     priorBtns: Array.from(document.querySelectorAll('.prior-btn')),
     faqBtn: document.getElementById('faq-btn'),
     proStatusBtn: document.getElementById('pro-status-btn'),
@@ -562,10 +569,21 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
       const top = document.createElement('div');
       top.className = 'trial-top';
 
+      const labelGroup = document.createElement('div');
+      labelGroup.className = 'trial-label-group';
+
       const label = document.createElement('label');
       label.className = 'trial-label';
       label.setAttribute('for', 'trial-input-' + trial.id);
       label.textContent = trial.label;
+      labelGroup.appendChild(label);
+
+      if (trial.scope) {
+        const badge = document.createElement('span');
+        badge.className = 'scope-badge ' + getScopeClass(trial.scopeType);
+        badge.textContent = trial.scope;
+        labelGroup.appendChild(badge);
+      }
 
       const inputWrap = document.createElement('div');
       inputWrap.className = 'trial-input-wrap';
@@ -594,7 +612,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
 
       inputWrap.appendChild(input);
       inputWrap.appendChild(unit);
-      top.appendChild(label);
+      top.appendChild(labelGroup);
       top.appendChild(inputWrap);
 
       const quickWrap = document.createElement('div');
@@ -691,6 +709,10 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
       const mainRow = document.createElement('div');
       mainRow.className = 'counter-main-row';
 
+      const scopeHtml = counter.scope
+        ? '<div class="counter-scope-row"><span class="scope-badge ' + getScopeClass(counter.scopeType) + '">' + escapeHtml(counter.scope) + '</span></div>'
+        : '';
+
       const info = document.createElement('div');
       info.className = 'counter-info';
       info.innerHTML =
@@ -698,6 +720,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
           '<span class="counter-cat">' + escapeHtml(counter.category || 'その他') + '</span>' +
           '<span class="counter-label">' + escapeHtml(counter.label) + '</span>' +
         '</div>' +
+        scopeHtml +
         '<div class="counter-stats">' +
           '<span class="counter-count"><span class="js-hit-count">' + (state.counters[counter.id] || 0) + '</span><small>回</small></span>' +
           '<span class="counter-rate js-hit-rate">-</span>' +
@@ -841,6 +864,13 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
         warnEl.classList.add('hidden');
       }
     });
+  }
+
+  function getScopeClass(scopeType) {
+    if (scopeType === 'all') return 'scope-all';
+    if (scopeType === 'bonus') return 'scope-bonus';
+    if (scopeType === 'at') return 'scope-at';
+    return 'scope-normal';
   }
 
   function formatPrefixedLabelHtml(label) {
@@ -1021,17 +1051,91 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     });
   }
 
+  function renderChangelog() {
+    if (!els.changelogReleases || !els.changelogStatusList || !els.changelogDevMemos) return;
+    const data = appState.changelogData;
+
+    if (els.changelogVersionBadge) {
+      const ver = (data && data.currentVersion) || (appState.indexData && appState.indexData.version) || '1.5.0';
+      const upd = (data && data.updatedAt) || (appState.indexData && appState.indexData.updatedAt) || '2026-12-16';
+      els.changelogVersionBadge.textContent = 'v' + ver + ' / ' + upd;
+    }
+
+    // 1. バージョン履歴
+    els.changelogReleases.innerHTML = '';
+    const releases = (data && Array.isArray(data.releases)) ? data.releases : [];
+    releases.forEach(function (rel) {
+      const card = document.createElement('article');
+      card.className = 'release-card';
+      const itemsHtml = (rel.items || []).map(function (line) {
+        return '<li>' + escapeHtml(line) + '</li>';
+      }).join('');
+      const tagClass = rel.tag === '大型更新' ? 'tag-reset' : (rel.tag === '機能追加' ? 'tag-dev' : '');
+      card.innerHTML =
+        '<div class="release-head">' +
+          '<span class="release-ver">' + escapeHtml(rel.version || '') + '</span>' +
+          '<span class="useful-note-tag ' + tagClass + '">' + escapeHtml(rel.tag || '更新') + '</span>' +
+          '<span class="release-date">' + escapeHtml(rel.date || '') + '</span>' +
+        '</div>' +
+        '<p class="release-title">' + escapeHtml(rel.title || '') + '</p>' +
+        '<ul class="release-items">' + itemsHtml + '</ul>';
+      els.changelogReleases.appendChild(card);
+    });
+
+    // 2. 全8機種の解析反映状況
+    els.changelogStatusList.innerHTML = '';
+    const statusMap = {};
+    ((data && data.analysisStatus) || []).forEach(function (s) {
+      statusMap[s.id] = s;
+    });
+    (appState.indexList || []).forEach(function (m) {
+      const st = statusMap[m.id] || {};
+      const row = document.createElement('div');
+      row.className = 'status-row';
+      const isPro = m.tier === 'pro';
+      row.innerHTML =
+        '<div class="status-row-top">' +
+          '<span class="status-machine-name">' + escapeHtml(m.shortName || m.name) + '</span>' +
+          '<div class="status-badges">' +
+            '<span class="tier-pill ' + (isPro ? 'tier-pill-pro' : 'tier-pill-free') + '">' + (isPro ? 'PRO' : 'FREE') + '</span>' +
+            '<span class="status-state-pill">' + escapeHtml(st.status || '反映済') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="status-detail">' + escapeHtml(st.detail || ('更新日: ' + (m.updatedAt || '-'))) + '</p>';
+      els.changelogStatusList.appendChild(row);
+    });
+
+    // 3. 開発者メモ・今後の予定
+    els.changelogDevMemos.innerHTML = '';
+    const memos = (data && Array.isArray(data.devMemos)) ? data.devMemos : [];
+    memos.forEach(function (memo) {
+      const card = document.createElement('article');
+      card.className = 'useful-note-card';
+      const tagClass = getUsefulTagClass(memo.tag);
+      card.innerHTML =
+        '<div class="useful-note-head">' +
+          '<span class="useful-note-tag ' + tagClass + '">' + escapeHtml(memo.tag || 'メモ') + '</span>' +
+          '<h4 class="useful-note-title">' + escapeHtml(memo.title || '') + '</h4>' +
+        '</div>' +
+        '<p class="useful-note-body">' + escapeHtml(memo.body || '') + '</p>';
+      els.changelogDevMemos.appendChild(card);
+    });
+  }
+
   function applyActiveMode() {
+    const isJudge = appState.activeMode === 'judge';
     const isNotes = appState.activeMode === 'notes';
+    const isChangelog = appState.activeMode === 'changelog';
     els.modeTabs.forEach(function (tab) {
       const active = tab.dataset.mode === appState.activeMode;
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    if (els.priorControls) els.priorControls.classList.toggle('hidden', isNotes);
-    if (els.dashboard) els.dashboard.classList.toggle('hidden', isNotes);
-    if (els.judgeView) els.judgeView.classList.toggle('hidden', isNotes);
+    if (els.priorControls) els.priorControls.classList.toggle('hidden', !isJudge);
+    if (els.dashboard) els.dashboard.classList.toggle('hidden', !isJudge);
+    if (els.judgeView) els.judgeView.classList.toggle('hidden', !isJudge);
     if (els.usefulNotesView) els.usefulNotesView.classList.toggle('hidden', !isNotes);
+    if (els.changelogView) els.changelogView.classList.toggle('hidden', !isChangelog);
   }
 
   function renderNotes() {
@@ -1041,7 +1145,7 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     renderReferenceLink();
     renderUsefulNotes();
 
-    const updatedAt = machine.updatedAt || (appState.indexData && appState.indexData.updatedAt) || '2026-12-08';
+    const updatedAt = (appState.indexData && appState.indexData.updatedAt) || machine.updatedAt || '2026-12-16';
     if (els.dataUpdatedText) {
       els.dataUpdatedText.textContent = '解析データ更新日: ' + updatedAt + '（最新解析反映済）';
     }
@@ -1175,11 +1279,19 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
     els.modeTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         const nextMode = tab.dataset.mode;
-        if (nextMode !== 'judge' && nextMode !== 'notes') return;
+        if (nextMode !== 'judge' && nextMode !== 'notes' && nextMode !== 'changelog') return;
         appState.activeMode = nextMode;
         applyActiveMode();
       });
     });
+
+    if (els.footerChangelogBtn) {
+      els.footerChangelogBtn.addEventListener('click', function () {
+        appState.activeMode = 'changelog';
+        applyActiveMode();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
 
     els.priorBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1325,7 +1437,17 @@ const STORAGE_PRO_KEY = 'smaslo_judge_pro_unlocked';
         throw new Error('機種一覧が空です');
       }
 
+      // 更新履歴・開発メモJSONを読み込み（失敗してもアプリ本体は継続）
+      try {
+        appState.changelogData = embedded && embedded.changelog
+          ? embedded.changelog
+          : await fetchJson('data/changelog.json', DATA_CACHE_VERSION);
+      } catch (_) {
+        appState.changelogData = null;
+      }
+
       applyProUiState();
+      renderChangelog();
 
       // 前回選択機種が利用可能（無料またはPro認証済）なら復元、ロック中なら先頭の無料機種へフォールバック
       const savedEntry = appState.indexList.find(function (m) {

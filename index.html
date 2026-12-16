@@ -82,7 +82,8 @@
 
         <div id="mode-tabs" class="mode-tabs" role="tablist" aria-label="表示モード切替">
           <button type="button" class="mode-tab active" data-mode="judge" role="tab" aria-selected="true">📊 設定判別</button>
-          <button type="button" class="mode-tab" data-mode="notes" role="tab" aria-selected="false">💡 有益情報メモ</button>
+          <button type="button" class="mode-tab" data-mode="notes" role="tab" aria-selected="false">💡 有益情報</button>
+          <button type="button" class="mode-tab" data-mode="changelog" role="tab" aria-selected="false">📋 更新履歴</button>
         </div>
 
         <div id="prior-controls" class="control-group control-prior" role="group" aria-label="事前確率モード">
@@ -196,6 +197,35 @@
         </div>
       </section>
 
+      <!-- タブ3：更新履歴・開発メモビュー -->
+      <section id="changelog-view" class="panel changelog-view hidden" aria-labelledby="changelog-heading">
+        <div class="panel-header">
+          <h2 id="changelog-heading" class="panel-title">📋 更新履歴・開発メモ</h2>
+          <span id="changelog-version-badge" class="panel-sub">v1.5.0</span>
+        </div>
+
+        <div class="changelog-block">
+          <h3 class="changelog-subhead">バージョン履歴</h3>
+          <div id="changelog-releases" class="changelog-list">
+            <!-- JSでリリース履歴を描画 -->
+          </div>
+        </div>
+
+        <div class="changelog-block">
+          <h3 class="changelog-subhead">全8機種の解析反映状況</h3>
+          <div id="changelog-status-list" class="status-list">
+            <!-- JSで全機種の反映状況を描画 -->
+          </div>
+        </div>
+
+        <div class="changelog-block">
+          <h3 class="changelog-subhead">開発者メモ・今後のアップデート予定</h3>
+          <div id="changelog-dev-memos" class="useful-notes-list">
+            <!-- JSで開発メモを描画 -->
+          </div>
+        </div>
+      </section>
+
       <!-- 収益化・note攻略記事導線スロット（Pro認証時は自動非表示） -->
       <div id="monetization-slot" class="monetization-slot" aria-label="攻略記事・Pro版案内">
         <div class="monetization-inner">
@@ -209,9 +239,12 @@
         </div>
       </div>
 
-      <!-- フッター（解析データ最終更新日アピール） -->
+      <!-- フッター（解析データ最終更新日アピール＆更新履歴リンク） -->
       <footer id="app-footer" class="app-footer">
-        <span id="data-updated-text" class="footer-updated">解析データ更新日: 2026-12-08（最新解析反映済）</span>
+        <div class="footer-badges">
+          <span id="data-updated-text" class="footer-updated">解析データ更新日: 2026-12-16（最新解析反映済）</span>
+          <button type="button" id="footer-changelog-btn" class="btn-footer-log">📋 更新履歴・開発メモ</button>
+        </div>
         <span class="footer-note">データはすべてお使いの端末内（localStorage）に自動保存されます</span>
       </footer>
     </main>

@@ -36,12 +36,16 @@
     {
       "id": "totalGames",
       "label": "総ゲーム数",
-      "shortLabel": "総G"
+      "shortLabel": "総G",
+      "scope": "全状態（ST/BB中含む・データカウンター差分）",
+      "scopeType": "all"
     },
     {
       "id": "normalGames",
       "label": "通常ゲーム数",
-      "shortLabel": "通常G"
+      "shortLabel": "通常G",
+      "scope": "通常時のみ（ST/BB中除く）",
+      "scopeType": "normal"
     }
   ],
   "counters": [
@@ -51,6 +55,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ（ST/BB中除く）",
+      "scopeType": "normal",
       "probs": [0.00393391, 0.00412712, 0.00417362, 0.00467290, 0.00492126, 0.00512558]
     },
     {
@@ -59,6 +65,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ（ST/BB中除く）",
+      "scopeType": "normal",
       "probs": [0.00236686, 0.00246366, 0.00250815, 0.00279955, 0.00300661, 0.00313972]
     },
     {
@@ -67,6 +75,8 @@
       "category": "小役",
       "denominatorType": "totalGames",
       "displayFormat": "fraction",
+      "scope": "全状態（ST/BB中含む・ナビなしのみ）",
+      "scopeType": "all",
       "probs": [0.00825764, 0.00874126, 0.00886525, 0.00941620, 0.00959693, 0.01009082]
     },
     {
@@ -76,6 +86,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "駿城ボナ中・単チャンス目回数",
       "displayFormat": "percent",
+      "scope": "ボーナス中のみ（駿城ボナ単チャンス目）",
+      "scopeType": "bonus",
       "probs": [0.012, 0.020, 0.020, 0.020, 0.020, 0.023]
     }
   ],

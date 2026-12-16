@@ -31,12 +31,16 @@
     {
       "id": "totalGames",
       "label": "総ゲーム数",
-      "shortLabel": "総G"
+      "shortLabel": "総G",
+      "scope": "全状態（AT/ボナ中含む）",
+      "scopeType": "all"
     },
     {
       "id": "normalGames",
       "label": "通常ゲーム数",
-      "shortLabel": "通常G"
+      "shortLabel": "通常G",
+      "scope": "通常時のみ（AT/ボナ中除く）",
+      "scopeType": "normal"
     }
   ],
   "counters": [
@@ -46,6 +50,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00426985, 0.00436681, 0.00450857, 0.00483092, 0.00496278, 0.00512821]
     },
     {
@@ -54,6 +60,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00217155, 0.00223964, 0.00235018, 0.00256148, 0.00267237, 0.00281294]
     },
     {
@@ -63,6 +71,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "通常・スイカ/緑アイコン回数",
       "displayFormat": "percent",
+      "scope": "通常時のみ（スイカ・緑アイコン）",
+      "scopeType": "normal",
       "probs": [0.219, 0.234, 0.250, 0.281, 0.297, 0.313]
     },
     {
@@ -71,6 +81,8 @@
       "category": "小役",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00018751, 0.00022899, 0.00026781, 0.00031686, 0.00036765, 0.00041684]
     }
   ],

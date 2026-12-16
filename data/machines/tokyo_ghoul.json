@@ -36,12 +36,16 @@
     {
       "id": "totalGames",
       "label": "総ゲーム数",
-      "shortLabel": "総G"
+      "shortLabel": "総G",
+      "scope": "全状態（AT/CZ中含む）",
+      "scopeType": "all"
     },
     {
       "id": "normalGames",
       "label": "通常ゲーム数",
-      "shortLabel": "通常G"
+      "shortLabel": "通常G",
+      "scope": "通常時のみ（AT中除く）",
+      "scopeType": "normal"
     }
   ],
   "counters": [
@@ -51,6 +55,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00253550, 0.00262812, 0.00280112, 0.00306843, 0.00343407, 0.00382702]
     },
     {
@@ -59,6 +65,8 @@
       "category": "CZ",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00380807, 0.00391236, 0.00405680, 0.00429000, 0.00462107, 0.00490918]
     },
     {
@@ -68,6 +76,8 @@
       "denominatorType": "selfTrials",
       "trialLabel": "通常・100G到達回数（朝一除く）",
       "displayFormat": "percent",
+      "scope": "通常時のみ（朝一モード除く）",
+      "scopeType": "normal",
       "probs": [0.1958, 0.2104, 0.2315, 0.2637, 0.3196, 0.3601]
     },
     {
@@ -76,6 +86,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
       "probs": [0.00015105, 0.00017008, 0.00019552, 0.00024615, 0.00031579, 0.00037886]
     },
     {
@@ -84,6 +96,8 @@
       "category": "初当り",
       "denominatorType": "normalGames",
       "displayFormat": "fraction",
+      "scope": "通常時のみ（引き戻し・天井除く）",
+      "scopeType": "normal",
       "probs": [0.00003514, 0.00004089, 0.00005527, 0.00008320, 0.00011607, 0.00014211]
     }
   ],
