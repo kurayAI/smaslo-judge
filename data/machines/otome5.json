@@ -1,0 +1,203 @@
+{
+  "id": "otome5",
+  "name": "L戦国乙女5 業火を穿つ宿焔の双刃",
+  "shortName": "戦国乙女5",
+  "maker": "平和（オリンピア）",
+  "releaseDate": "2026-06-08",
+  "updatedAt": "2026-12-28",
+  "referenceSiteName": "ちょんぼりすた",
+  "referenceUrl": "https://chonborista.com/slot/orinpia-slot/256147/",
+  "officialSiteName": "平和公式",
+  "officialUrl": "https://www.heiwanet.co.jp/products/pachislot/ssg6/",
+  "notes": "AT初当り確率（1/359.5〜1/262.9）・戦国乙女ボーナス出現率（1/21206.7〜1/5502.7・約4倍差）・巫女ポイント0pt到達時のCZ「乙女アタック」当選率（20.3%〜25.7%、カンスケ非滞在時）の3指標を数値判別の軸とする。出陣ボーナス終了画面のスタンプ（可/吉/良/優/極）・獲得枚数OVER表示（222〜666）・ED中レア役PUSHのゴエモンボイス・AT終了画面（金集合・テーブル矛盾）で設定を絞り込む。※強カワチャンス出現率（設定1:1/36.8のみ確認）、乙女ストラップモード選択率、本能寺の変移行率・出陣ボーナス個別確率は設定1〜6詳細値が未公開のため推測値を入れず未収録（判明次第追加予定）。掲載数値は攻略メディア等の二次情報に基づきます。",
+  "usefulNotes": [
+    {
+      "tag": "朝イチ・リセット",
+      "title": "設定変更時は天井が「650G＋α / 最大4周期」に短縮＆1周期目期待度約40%",
+      "body": "通常天井は999G＋α・最大6周期ですが、設定変更時は650G＋α・最大4周期へ短縮され巫女ptもランダム加算スタート。さらにAT終了後・変更後の1周期目は200G以内到達濃厚かつAT当選期待度約40%のため、即ヤメせず1周期目確認が基本です。"
+    },
+    {
+      "tag": "押し引き基準",
+      "title": "AT初当り1/300切り＋戦国乙女ボーナス（約4倍差）の複数確認が柱",
+      "body": "AT初当りは設定4以上で1/302.8以下、設定6で1/262.9。分母は重いものの約4倍差がある「戦国乙女ボーナス（1/21206→1/5502）」を複数回引ければ強い押し材料になります。出陣ボナ終了スタンプと併せて判断します。"
+    },
+    {
+      "tag": "注意点",
+      "title": "カンスケ滞在時は巫女pt 0ptのCZ当選率が一律40.2%・カウント除外",
+      "body": "乙女ストラップモードの「カンスケ」滞在中は巫女ポイント0pt到達時の乙女アタック当選率が一律40.2%（全設定共通）となるため、設定差のある20.3%〜25.7%の分母には含めないよう注意してください。"
+    },
+    {
+      "tag": "注意点",
+      "title": "AT終了画面は基本テーブル示唆・矛盾発生で設定4以上濃厚",
+      "body": "AT終了画面は周期テーブル示唆が中心ですが、「乙女集合B（金）」は出現時点で設定2以上濃厚。さらに「乙女4人」でテーブルAだった場合や「乙女集合A」で天国否定だった場合など、示唆と周期が矛盾すると設定4以上濃厚となります。"
+    }
+  ],
+  "baseTrials": [
+    {
+      "id": "totalGames",
+      "label": "総ゲーム数",
+      "shortLabel": "総G",
+      "scope": "全状態（AT/ボナ中含む）",
+      "scopeType": "all"
+    },
+    {
+      "id": "normalGames",
+      "label": "通常ゲーム数",
+      "shortLabel": "通常G",
+      "scope": "通常時のみ（AT/ボナ中除く）",
+      "scopeType": "normal"
+    }
+  ],
+  "counters": [
+    {
+      "id": "at_first",
+      "label": "AT初当り（強カワラッシュ）",
+      "category": "初当り",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
+      "probs": [0.00278164, 0.00285063, 0.00300752, 0.00330251, 0.00355872, 0.00380373]
+    },
+    {
+      "id": "sengoku_otome_bonus",
+      "label": "戦国乙女ボーナス出現",
+      "category": "初当り",
+      "denominatorType": "normalGames",
+      "displayFormat": "fraction",
+      "scope": "通常時のみ",
+      "scopeType": "normal",
+      "probs": [0.00004715, 0.00006390, 0.00007608, 0.00012280, 0.00015558, 0.00018173]
+    },
+    {
+      "id": "miko_pt_cz",
+      "label": "巫女pt 0pt到達→乙女アタック当選",
+      "category": "CZ",
+      "denominatorType": "selfTrials",
+      "trialLabel": "巫女pt 0pt到達回数（カンスケ非滞在）",
+      "displayFormat": "percent",
+      "scope": "通常時のみ（カンスケ非滞在）",
+      "scopeType": "normal",
+      "probs": [0.203, 0.214, 0.232, 0.247, 0.252, 0.257]
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "stamp_ka",
+      "label": "[スタンプ] 可スタンプ（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "stamp_kichi",
+      "label": "[スタンプ] 吉スタンプ（設定3以上）",
+      "excludedSettings": [1, 2]
+    },
+    {
+      "id": "stamp_ryo",
+      "label": "[スタンプ] 良スタンプ（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "stamp_yu",
+      "label": "[スタンプ] 優スタンプ（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "stamp_kiwami",
+      "label": "[スタンプ] 極スタンプ（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "medal_222",
+      "label": "[枚数] 222枚OVER（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "medal_333",
+      "label": "[枚数] 333枚OVER（設定3以上）",
+      "excludedSettings": [1, 2]
+    },
+    {
+      "id": "medal_444",
+      "label": "[枚数] 444枚OVER（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "medal_555",
+      "label": "[枚数] 555枚OVER（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "medal_666",
+      "label": "[枚数] 666枚OVER（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "ed_voice_2plus",
+      "label": "[EDボイス] ゴエモン「さんきゅ～！」（設定2以上）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "ed_voice_3plus",
+      "label": "[EDボイス] ゴエモン「ご機嫌っしょ！」（設定3以上）",
+      "excludedSettings": [1, 2]
+    },
+    {
+      "id": "ed_voice_4plus",
+      "label": "[EDボイス] ゴエモン「攻めどきっしょ！」（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "ed_voice_5plus",
+      "label": "[EDボイス] ゴエモン「気分アゲアゲだし！」（設定5以上）",
+      "excludedSettings": [1, 2, 3, 4]
+    },
+    {
+      "id": "ed_voice_6",
+      "label": "[EDボイス] ゴエモン「戦乱に忍ぶ深紅の影、石川ゴエモン！」（設定6濃厚）",
+      "excludedSettings": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "at_end_gold_all",
+      "label": "[AT終了] 乙女集合B・金（設定2以上＋天国濃厚）",
+      "excludedSettings": [1]
+    },
+    {
+      "id": "at_end_4chars_contradict",
+      "label": "[AT終了] 乙女4人・テーブルA矛盾（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    },
+    {
+      "id": "at_end_all_a_contradict",
+      "label": "[AT終了] 乙女集合A・天国否定矛盾（設定4以上）",
+      "excludedSettings": [1, 2, 3]
+    }
+  ],
+  "hints": [
+    {
+      "id": "at_end_default",
+      "label": "[AT終了] ノブナガ（デフォルト）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
+      "id": "at_end_table_b",
+      "label": "[AT終了] マサムネ＆ヒデヨシ / モトナリ等（テーブルB以上示唆・参考）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
+      "id": "ed_voice_default",
+      "label": "[EDボイス] ゴエモン「なんとかなるっしょ！」（デフォルト）",
+      "weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
+      "id": "ed_voice_odd",
+      "label": "[EDボイス] ゴエモン「感謝、感謝！」（奇数示唆）",
+      "weights": [1.3, 0.8, 1.3, 0.8, 1.3, 0.8]
+    },
+    {
+      "id": "ed_voice_even",
+      "label": "[EDボイス] ゴエモン「怪しい…！」（偶数示唆）",
+      "weights": [0.8, 1.3, 0.8, 1.3, 0.8, 1.3]
+    }
+  ]
+}
